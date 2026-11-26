@@ -87,3 +87,34 @@ states:
 Color precedence: `states[state]`, then `accent`, then built-in mapping (`on`/`true`/`active`/`open` green, `off`/`false`/`inactive`/`closed` grey, anything else blue). Background is the accent at 15% opacity with an accent border and icon.
 
 Default grid size: 12 columns, 1 row.
+
+## ring
+
+A circular gauge (battery state-of-charge style): label, severity-colored ring with the value in the center, and a status line below.
+
+```yaml
+type: custom:van-ui-ring
+entity: sensor.battery_soc
+name: Battery SoC
+severity:
+  red: 0
+  yellow: 20
+  green: 50
+status: sensor.battery_state
+secondary: sensor.battery_time_to_full
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entity` | string | required | Entity whose numeric state fills the ring. |
+| `name` | string | friendly name | Label at the top left. |
+| `min` | number | `0` | Value at which the ring is empty. |
+| `max` | number | `100` | Value at which the ring is full. |
+| `severity` | map | none | `green`, `yellow`, `red`: each is the lower bound where that color starts (same as the HA gauge card). Without it the ring is green. |
+| `status` | string | none | Entity id (shown as its formatted state) or literal text; shown uppercase in the ring color. |
+| `secondary` | string | none | Entity id whose formatted state follows the status after ` · ` in muted text. |
+| `unit` | string | entity unit, else `%` | Unit shown beside the value. |
+
+A non-numeric or unavailable state shows an empty ring with `—` in the center. The ring color does not change the card accent.
+
+Default grid size: 6 columns, 3 rows (minimum 3).
