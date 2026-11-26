@@ -28,7 +28,7 @@ describe("colour presets", () => {
     expect(DEFAULT_THEME_ENTITY).toBe("input_select.vanpanel_theme");
     expect(PRESETS.green.tokens).toEqual({ accent: "#5cc56b" });
     expect(PRESETS.copper.tokens).toMatchObject({ accent: "#d98a4e", surface: "#221c18", "surface-raised": "#2c241f" });
-    expect(PRESETS.ocean.tokens).toMatchObject({ accent: "#4fa3f7", surface: "#162236", "surface-raised": "#1d2c44" });
+    expect(PRESETS.ocean.tokens).toMatchObject({ accent: "#3fc7c9", surface: "#162236", "surface-raised": "#1d2c44" });
   });
 
   it("presets never change the meaning colours", () => {
@@ -75,13 +75,13 @@ describe("VanCard theme selection", () => {
     expect(prop(el, "border")).toBe("");
     withState(el, DEFAULT_THEME_ENTITY, "Ocean");
     await el.updateComplete;
-    expect(prop(el, "accent")).toBe("#4fa3f7");
+    expect(prop(el, "accent")).toBe("#3fc7c9");
     expect(prop(el, "surface")).toBe("#162236");
   });
 
   it("config.theme overrides the helper", async () => {
     const el = await mount<any>(TAG, { type: "x", theme: "ocean" }, mockHass({ [DEFAULT_THEME_ENTITY]: "Copper" }));
-    expect(prop(el, "accent")).toBe("#4fa3f7");
+    expect(prop(el, "accent")).toBe("#3fc7c9");
   });
 
   it("an invalid config.theme throws, listing the presets", () => {
@@ -91,7 +91,7 @@ describe("VanCard theme selection", () => {
 
   it("a custom theme_entity is read and watched", async () => {
     const el = await mount<any>(TAG, { type: "x", theme_entity: "input_select.van_colours" }, mockHass({ "input_select.van_colours": "ocean", [DEFAULT_THEME_ENTITY]: "Copper" }));
-    expect(prop(el, "accent")).toBe("#4fa3f7");
+    expect(prop(el, "accent")).toBe("#3fc7c9");
     withState(el, "input_select.van_colours", "copper");
     await el.updateComplete;
     expect(prop(el, "accent")).toBe("#d98a4e");

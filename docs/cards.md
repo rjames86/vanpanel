@@ -303,7 +303,7 @@ vanpanel ships its own colour presets, so they install and update with the card 
 | --- | --- | --- |
 | `green` (default) | `#5cc56b` | unchanged (`#1a2232` / `#222b3d`) |
 | `copper` | `#d98a4e` | warm: surface `#221c18`, raised `#2c241f`, border `rgba(255,220,190,0.08)` |
-| `ocean` | `#4fa3f7` | blue: surface `#162236`, raised `#1d2c44` |
+| `ocean` | `#3fc7c9` | teal: surface `#162236`, raised `#1d2c44` |
 
 The accent is the default card accent: units, icons, the toggle's on state, the stat bar, the panel badge, a ring without `severity`, the first history series and a `custom` tank. The meaning colours stay the same in every preset: green (ok), blue (info), amber (warning), red (critical) and grey (inactive), so severity bands, banner states and tank kinds look the same whatever the preset.
 

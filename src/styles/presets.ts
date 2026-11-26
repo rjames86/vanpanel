@@ -22,7 +22,7 @@ export const PRESETS = {
       border: "rgba(255,220,190,0.08)",
     },
   },
-  ocean: { label: "Ocean", tokens: { accent: "#4fa3f7", surface: "#162236", "surface-raised": "#1d2c44" } },
+  ocean: { label: "Ocean", tokens: { accent: "#3fc7c9", surface: "#162236", "surface-raised": "#1d2c44" } },
 } satisfies Record<string, Preset>;
 
 export type PresetName = keyof typeof PRESETS;

@@ -97,8 +97,8 @@ describe("panel", () => {
     await el.updateComplete;
     const kid = el.shadowRoot!.querySelector(`${PREFIX}-stat`) as any;
     await kid.updateComplete;
-    expect(el.style.getPropertyValue("--vanpanel-accent")).toBe("#4fa3f7");
-    expect(kid.style.getPropertyValue("--vanpanel-accent")).toBe("#4fa3f7");
+    expect(el.style.getPropertyValue("--vanpanel-accent")).toBe("#3fc7c9");
+    expect(kid.style.getPropertyValue("--vanpanel-accent")).toBe("#3fc7c9");
 
     const fixed = await mount<any>(`${PREFIX}-panel`, { type: "x", theme: "copper", cards: [{ type: `custom:${PREFIX}-stat`, entity: "sensor.a" }, { type: `custom:${PREFIX}-stat`, entity: "sensor.a", theme: "green" }] }, h1);
     await tick();
