@@ -27,4 +27,15 @@ describe("ring card", () => {
     const el = await mount<any>(`${PREFIX}-ring`, { type: "x", entity: "sensor.soc", status: "On battery" }, hass);
     expect(el.shadowRoot!.textContent).toMatch(/ON BATTERY/i);
   });
+  it("only the status text is uppercased, not the secondary", async () => {
+    const { RingCard } = await import("../src/cards/ring");
+    const el = await mount<any>(`${PREFIX}-ring`, { type: "x", entity: "sensor.soc", status: "sensor.bstate", secondary: "sensor.ttf" }, hass);
+    expect(el.shadowRoot!.querySelector(".secondary")!.textContent).toBe("10d 0h");
+    expect(el.shadowRoot!.querySelector(".status-text")!.textContent).toBe("Charging");
+    const css = RingCard.styles.map((s: any) => s.cssText).join("");
+    const rule = (sel: string) => new RegExp(`${sel}\\s*\\{([^}]*)\\}`).exec(css)![1];
+    expect(rule("\\.status")).not.toContain("text-transform");
+    expect(rule("\\.status-text")).toContain("text-transform: uppercase");
+    expect(rule("\\.secondary")).not.toContain("text-transform");
+  });
 });

@@ -70,13 +70,16 @@ export class RingCard extends VanCard<RingConfig> {
         text-align: center;
         font-size: var(--vu-label-size);
         letter-spacing: var(--vu-label-spacing);
-        text-transform: uppercase;
         font-weight: 600;
         color: var(--vu-muted);
         min-height: 1em;
       }
-      .status b {
+      .status-text {
+        text-transform: uppercase;
         font-weight: 600;
+      }
+      .secondary {
+        color: var(--vu-muted);
       }
     `,
   ];
@@ -134,8 +137,8 @@ export class RingCard extends VanCard<RingConfig> {
         </div>
         ${statusText || secondary
           ? html`<div class="status">
-              ${statusText ? html`<b style="color:var(--vu-${color})">${statusText}</b>` : nothing}
-              ${statusText && secondary ? " · " : nothing}${secondary ? html`<span>${secondary}</span>` : nothing}
+              ${statusText ? html`<span class="status-text" style="color:var(--vu-${color})">${statusText}</span>` : nothing}
+              ${statusText && secondary ? " · " : nothing}${secondary ? html`<span class="secondary">${secondary}</span>` : nothing}
             </div>`
           : nothing}
       `,
