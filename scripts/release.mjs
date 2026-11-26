@@ -40,7 +40,11 @@ if (hasOrigin) {
   if (succeeds("git", ["rev-parse", "--verify", "--quiet", "refs/remotes/origin/main"])) {
     behind = Number(git("rev-list", "--count", "main..origin/main"));
   }
-  tagRemote = git("ls-remote", "--tags", "origin", tag) !== "";
+  try {
+    tagRemote = git("ls-remote", "--tags", "origin", tag) !== "";
+  } catch {
+    fail("git ls-remote origin failed (network?)");
+  }
 }
 const problems = preflightProblems(
   {
@@ -79,7 +83,7 @@ show("npm", ["test"]);
 show("npm", ["run", "typecheck"]);
 
 // Bump before building: the bundle embeds the package version. Undo the bump if anything fails before the commit exists.
-const undoBump = () => show("git", ["checkout", "--", "package.json", "package-lock.json"]);
+const undoBump = () => show("git", ["restore", "--staged", "--worktree", "--source=HEAD", "--", "package.json", "package-lock.json"]);
 show("npm", ["version", version, "--no-git-tag-version"]);
 try {
   show("npm", ["run", "build"]);
