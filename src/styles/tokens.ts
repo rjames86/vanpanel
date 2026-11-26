@@ -13,14 +13,14 @@ const defaults: Record<string, string> = {
   amber: "#f0b429",
   red: "#e5534b",
   grey: "#9aa5b8",
-  radius: "14px",
-  "radius-sm": "10px",
+  radius: "10px",
+  "radius-sm": "8px",
   pad: "16px",
   gap: "8px",
   "label-size": "11px",
   "label-spacing": "0.18em",
-  "value-size": "40px",
-  "unit-size": "13px",
+  "value-size": "32px",
+  "unit-size": "11px",
   font: "var(--ha-font-family-body, system-ui, sans-serif)",
 };
 

@@ -40,7 +40,7 @@ export class BannerCard extends VanCard<BannerConfig> {
         --mdc-icon-size: 20px;
       }
       .text {
-        font-weight: 600;
+        font-weight: 500;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;

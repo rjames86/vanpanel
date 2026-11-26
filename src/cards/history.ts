@@ -37,8 +37,10 @@ export class HistoryCard extends VanCard<HistoryConfig> {
     css`
       :host {
         display: block;
+        --vu-card-surface: transparent;
       }
       .tile {
+        border-color: transparent;
         height: 100%;
         box-sizing: border-box;
         display: flex;
@@ -48,8 +50,14 @@ export class HistoryCard extends VanCard<HistoryConfig> {
         color: var(--vu-text);
       }
       .title {
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 700;
+      }
+      stop:first-child {
+        stop-opacity: 0.75;
+      }
+      stop:last-child {
+        stop-opacity: 0.2;
       }
       .chart {
         flex: 1;

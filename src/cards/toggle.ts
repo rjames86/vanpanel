@@ -25,6 +25,7 @@ export class ToggleCard extends VanCard<ToggleConfig> {
       }
       .tile {
         height: 100%;
+        min-height: 44px;
         box-sizing: border-box;
         display: flex;
         align-items: center;
@@ -37,6 +38,7 @@ export class ToggleCard extends VanCard<ToggleConfig> {
       }
       :host([on]) .tile {
         border-color: color-mix(in srgb, var(--vu-accent) 45%, transparent);
+        background: color-mix(in srgb, var(--vu-accent) 8%, var(--vu-card-surface));
       }
       .pill {
         position: relative;
@@ -57,11 +59,11 @@ export class ToggleCard extends VanCard<ToggleConfig> {
         transition: left 0.15s ease;
       }
       :host([on]) .pill {
-        background: var(--vu-accent);
+        background: color-mix(in srgb, var(--vu-accent) 40%, var(--vu-surface-raised));
       }
       :host([on]) .knob {
         left: 21px;
-        background: var(--vu-text);
+        background: var(--vu-accent);
       }
       ha-icon {
         flex: none;

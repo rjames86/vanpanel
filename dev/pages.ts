@@ -74,9 +74,9 @@ const energy: PageDef = {
         columns: 3,
         grid_options: { rows: 3 },
         cards: [
-          { type: t("tank"), entity: "sensor.fresh_water_level", name: "Fresh water", kind: "fresh", capacity: 32 },
-          { type: t("tank"), entity: "sensor.grey_water_level", name: "Grey water", kind: "grey", capacity: 64 },
-          { type: t("tank"), entity: "sensor.black_water_level", name: "Black water", kind: "black", capacity: 150 },
+          { type: t("tank"), entity: "sensor.fresh_water_level", name: "Fresh", kind: "fresh", capacity: 32 },
+          { type: t("tank"), entity: "sensor.grey_water_level", name: "Grey", kind: "grey", capacity: 64 },
+          { type: t("tank"), entity: "sensor.black_water_level", name: "Black", kind: "black", capacity: 150 },
         ],
       },
     ],

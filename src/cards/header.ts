@@ -47,6 +47,7 @@ export class HeaderCard extends VanCard<HeaderConfig> {
         color: var(--vu-muted);
       }
       .date {
+        white-space: nowrap;
         font-size: var(--vu-label-size);
         letter-spacing: var(--vu-label-spacing);
         color: var(--vu-muted);
@@ -60,9 +61,10 @@ export class HeaderCard extends VanCard<HeaderConfig> {
         text-align: right;
       }
       .title {
-        font-size: var(--vu-value-size);
+        font-size: calc(var(--vu-value-size) * 0.75);
         font-weight: 300;
         letter-spacing: 0.3em;
+        white-space: nowrap;
         text-transform: uppercase;
         line-height: 1;
       }

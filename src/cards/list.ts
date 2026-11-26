@@ -36,6 +36,8 @@ export class ListCard extends VanCard<ListConfig> {
       .title {
         display: block;
         margin-bottom: var(--vu-gap);
+        color: var(--vu-text);
+        font-weight: 700;
       }
       .row {
         display: flex;
@@ -55,7 +57,7 @@ export class ListCard extends VanCard<ListConfig> {
         text-overflow: ellipsis;
       }
       .row .value {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 400;
         white-space: nowrap;
       }

@@ -43,7 +43,7 @@ const UNITS: Record<string, Attrs> = {
   "sensor.battery_voltage": { friendly_name: "Voltage", unit_of_measurement: "V" },
   "sensor.battery_current": { friendly_name: "Current", unit_of_measurement: "A" },
   "sensor.battery_state": { friendly_name: "Battery state" },
-  "sensor.battery_time_remaining": { friendly_name: "Battery time remaining" },
+  "sensor.battery_time_remaining": { friendly_name: "Battery time to full or empty" },
   "sensor.system_temperature": { friendly_name: "System temperature", unit_of_measurement: "°C" },
   "sensor.fresh_water_level": { friendly_name: "Fresh water", unit_of_measurement: "%" },
   "sensor.grey_water_level": { friendly_name: "Grey water", unit_of_measurement: "%" },
@@ -121,9 +121,9 @@ export function advance(s: ScenarioState, t: number, inverterOn: boolean): Recor
   const state = battery > 5 ? "charging" : battery < -5 ? "discharging" : "idle";
   const remaining =
     state === "charging"
-      ? `${duration(((100 - s.soc) / 100) * PACK_WH / battery)} to full`
+      ? duration(((100 - s.soc) / 100) * PACK_WH / battery)
       : state === "discharging"
-        ? `${duration(((s.soc - 10) / 100) * PACK_WH / -battery)} left`
+        ? duration(((s.soc - 10) / 100) * PACK_WH / -battery)
         : "";
   const minutes = (t - s.start) / MINUTE;
   const tank = (startPct: number, perHour: number) => String(Math.round(Math.min(100, Math.max(0, startPct + (perHour * minutes) / 60))));
@@ -164,7 +164,7 @@ export interface Scenario {
  * Build the scenario starting at `start` (epoch ms, simulated): runs the model minute by minute
  * over the previous 24 h to pre-fill history, so charts are full from the first render.
  */
-export function createScenario(start: number, startSoc = 33): Scenario {
+export function createScenario(start: number, startSoc = 26): Scenario {
   const s: ScenarioState = { t: start - 24 * 3600e3, soc: startSoc, yieldWh: 0, start };
   const history: Record<string, HistoryRow[]> = {};
   let states: Record<string, string> = {};

@@ -50,7 +50,10 @@ export class PanelCard extends VanCard<PanelConfig> {
         display: block;
       }
       .tile {
+        height: 100%;
         box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         font-family: var(--vu-font);
         color: var(--vu-text);
       }
@@ -80,7 +83,10 @@ export class PanelCard extends VanCard<PanelConfig> {
         white-space: nowrap;
       }
       .grid {
+        flex: 1;
+        min-height: 0;
         display: grid;
+        grid-auto-rows: 1fr;
         gap: var(--vu-gap);
       }
       .grid > * {

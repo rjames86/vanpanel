@@ -53,7 +53,11 @@ export class RingCard extends VanCard<RingConfig> {
         aspect-ratio: 1;
       }
       .track {
-        stroke: var(--vu-border);
+        stroke: var(--vu-surface-raised);
+      }
+      .track,
+      .arc {
+        stroke-width: 6;
       }
       .center {
         position: absolute;
@@ -69,10 +73,13 @@ export class RingCard extends VanCard<RingConfig> {
       .status {
         text-align: center;
         font-size: var(--vu-label-size);
-        letter-spacing: var(--vu-label-spacing);
+        letter-spacing: 0.08em;
         font-weight: 600;
         color: var(--vu-muted);
         min-height: 1em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .status-text {
         text-transform: uppercase;

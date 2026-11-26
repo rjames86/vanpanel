@@ -62,11 +62,11 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
         background: var(--vu-surface-raised);
         border: 1px solid var(--vu-border);
         border-radius: var(--vu-radius-sm);
-        padding: 10px;
+        padding: 8px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 2px;
+        gap: 0;
         min-width: 0;
         box-sizing: border-box;
       }
@@ -75,7 +75,9 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
         --mdc-icon-size: 20px;
       }
       .node .value {
-        font-size: 24px;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.15;
       }
       .node .unit {
         margin-left: 3px;
@@ -89,7 +91,7 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
       .connectors {
         display: block;
         width: 100%;
-        height: 28px;
+        height: 22px;
         flex: none;
         overflow: visible;
       }

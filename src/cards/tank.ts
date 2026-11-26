@@ -40,7 +40,17 @@ export class TankCard extends VanCard<TankConfig> {
         gap: var(--vu-gap);
         font-family: var(--vu-font);
         color: var(--vu-text);
+        padding: 12px;
+        border-radius: var(--vu-radius-sm);
         background: color-mix(in srgb, var(--vu-accent) 35%, var(--vu-card-surface));
+      }
+      .label {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        letter-spacing: 0.12em;
+        color: var(--vu-text);
+        opacity: 0.8;
       }
       .fill {
         position: absolute;
@@ -52,12 +62,14 @@ export class TankCard extends VanCard<TankConfig> {
       .content {
         position: relative;
         flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: var(--vu-gap);
+        gap: 2px;
       }
       .pct {
-        font-size: var(--vu-value-size);
+        font-size: calc(var(--vu-value-size) * 0.875);
+        line-height: 1.1;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
       }

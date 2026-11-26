@@ -66,9 +66,13 @@ function tick(): void {
     if (mock.hass.states[id]?.state !== value) mock.setState(id, value);
   }
   // Header cards re-render on a real-time minute timer; at 1 s = 1 min, nudge them every tick.
-  for (const el of view.querySelectorAll<HTMLElement & { requestUpdate(): void }>('[data-card="header"] > *')) {
-    el.requestUpdate();
-  }
+  // Do it in a separate task: a nudge batched with this tick's hass update would be skipped by
+  // the header's shouldUpdate (it ignores hass-only updates).
+  setTimeout(() => {
+    for (const el of view.querySelectorAll<HTMLElement & { requestUpdate(): void }>('[data-card="header"] > *')) {
+      el.requestUpdate();
+    }
+  }, 0);
   showClock();
 }
 
