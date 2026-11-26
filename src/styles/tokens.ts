@@ -60,6 +60,12 @@ export const shared = css`
     border: 1px solid var(--vu-border);
     border-radius: var(--vu-radius);
     padding: var(--vu-pad);
+    /* Tiles are press targets: no text selection, iOS callout or tap flash on long-press. */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
   .dim {
     opacity: 0.4;

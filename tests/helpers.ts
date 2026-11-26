@@ -37,8 +37,9 @@ export async function mount<T extends HTMLElement>(tag: string, config: object, 
 }
 
 export async function tap(target: Element, holdMs = 0): Promise<void> {
-  target.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  const init = { bubbles: true, isPrimary: true, button: 0, pointerType: "touch" };
+  target.dispatchEvent(new PointerEvent("pointerdown", init));
   if (holdMs > 0) vi.advanceTimersByTime(holdMs);
-  target.dispatchEvent(new Event("pointerup", { bubbles: true }));
+  target.dispatchEvent(new PointerEvent("pointerup", init));
   await Promise.resolve();
 }

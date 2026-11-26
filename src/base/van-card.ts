@@ -8,6 +8,8 @@ import { accentColor, shared, tokens } from "../styles/tokens";
 
 const HOLD_MS = 500;
 const STYLE_KEY = /^[a-z-]+$/;
+// Long-press on touch and right-click would otherwise open the browser's context menu.
+const preventDefault = (e: Event): void => e.preventDefault();
 
 export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
   static styles = [tokens, shared];
@@ -88,7 +90,9 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
   };
 
   protected pressHandlers = {
-    pointerdown: () => {
+    pointerdown: (e: PointerEvent) => {
+      // Only a primary left-button / touch / pen press starts a tap or hold.
+      if (!e.isPrimary || e.button !== 0) return;
       this.cancelPress();
       this.holdTimer = setTimeout(() => {
         this.holdTimer = undefined;
@@ -114,6 +118,7 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
       @pointerup=${this.pressHandlers.pointerup}
       @pointerleave=${this.pressHandlers.pointerleave}
       @pointercancel=${this.pressHandlers.pointercancel}
+      @contextmenu=${preventDefault}
     >${content}</div>`;
   }
 

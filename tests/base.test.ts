@@ -56,6 +56,34 @@ describe("VanCard", () => {
     }
   });
 
+  it("ignores non-left buttons and non-primary pointers; suppresses the context menu", async () => {
+    vi.useFakeTimers();
+    try {
+      const h = mockHass({ "switch.a": "on" });
+      const el = await mount<any>("vu-test-card", { type: "x", entity: "switch.a" }, h);
+      const tile = el.shadowRoot!.querySelector(".tile")!;
+      const info = vi.fn();
+      el.addEventListener("hass-more-info", info);
+      const press = (init: PointerEventInit, holdMs = 0) => {
+        tile.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, ...init }));
+        if (holdMs) vi.advanceTimersByTime(holdMs);
+        tile.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, ...init }));
+      };
+      press({ isPrimary: true, button: 2 });
+      press({ isPrimary: true, button: 2 }, 600);
+      press({ isPrimary: false, button: 0 });
+      press({ isPrimary: false, button: 0 }, 600);
+      await Promise.resolve();
+      expect(h.callService).not.toHaveBeenCalled();
+      expect(info).not.toHaveBeenCalled();
+      const menu = new Event("contextmenu", { bubbles: true, cancelable: true });
+      tile.dispatchEvent(menu);
+      expect(menu.defaultPrevented).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("style overrides set token variables; bad keys rejected", async () => {
     const el = await mount<any>("vu-test-card", { type: "x", entity: "switch.a", style: { "value-size": "32px" } }, mockHass({ "switch.a": "on" }));
     expect(el.style.getPropertyValue("--vu-value-size")).toBe("32px");
