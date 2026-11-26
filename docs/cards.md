@@ -186,3 +186,35 @@ clock: "12"
 The date line reads like `THU · NOV 26 · 2026` and follows the Home Assistant language.
 
 Default grid size: 12 columns, 2 rows.
+
+## panel
+
+A titled container that lays out other cards in a grid. Library cards are created directly and get a raised surface; any other card type (weather, map, thermostat, ...) is created through Home Assistant's card helpers and, by default, blended into the panel (transparent background, no border or shadow, panel text colors).
+
+```yaml
+type: custom:van-ui-panel
+title: Bluetti switches
+badge: Linked
+columns: 2
+cards:
+  - type: custom:van-ui-toggle
+    entity: switch.bluetti_ac
+  - type: custom:van-ui-toggle
+    entity: switch.bluetti_dc
+  - type: weather-forecast
+    entity: weather.home
+    panel_span: 2
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | string | none | Uppercase heading on the left of the header row. |
+| `badge` | string | none | Pill on the right. An entity id that exists shows its formatted state and unit and updates live; any other text is shown literally. |
+| `columns` | number | `2` | Number of equal grid columns. |
+| `cards` | list | required | Non-empty list of card configs. |
+| `cards[].panel_span` | number | `1` | Columns the child spans. Removed from the config before it reaches the child. |
+| `blend_children` | boolean | `true` | Blend non-library children into the panel (see above). Library children are never blended. |
+
+Nesting built-in cards: put any standard card config in `cards` (`type: weather-forecast`, `type: map`, `type: thermostat`, ...). Use `type: custom:van-ui-<card>` for library cards. If Home Assistant's card helpers are unavailable, a placeholder showing the card type is rendered; a child whose config is invalid renders a small error message in its slot.
+
+The panel has no tap action of its own; taps go to the children. Default grid size: 12 columns, auto rows.
