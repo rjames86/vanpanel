@@ -118,3 +118,29 @@ secondary: sensor.battery_time_to_full
 A non-numeric or unavailable state shows an empty ring with `—` in the center. The ring color does not change the card accent.
 
 Default grid size: 6 columns, 3 rows (minimum 3).
+
+## tank
+
+A tank level tile (TANKS panel style): the tile is tinted with the accent, a stronger accent fill rises from the bottom to the level, with the name top-left, a big `NN%`, and the amount bottom-right.
+
+```yaml
+type: custom:van-ui-tank
+entity: sensor.fresh_water_level
+name: Fresh water
+kind: fresh
+capacity: 32
+capacity_unit: gal
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entity` | string | required | Entity whose numeric state is the level in percent. |
+| `name` | string | friendly name | Label at the top left. |
+| `kind` | string | `custom` | One of `fresh` (blue), `grey` (green), `black` (red), `fuel` (amber), `propane` (grey), `custom`. |
+| `capacity` | number | none | Tank capacity (positive); enables the amount line `round(capacity * level / 100)`. |
+| `capacity_unit` | string | `gal` | Unit shown after the amount. |
+| `accent` | string | green | Accent used only when `kind` is `custom`; a non-custom kind color always wins. |
+
+The level is clamped to 0-100. An unavailable or non-numeric state shows `—`, an empty fill, a dimmed tile and no amount.
+
+Default grid size: 6 columns, 2 rows.
