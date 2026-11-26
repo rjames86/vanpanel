@@ -99,7 +99,9 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
         this.held = true;
       }, HOLD_MS);
     },
-    pointerup: () => {
+    pointerup: (e: PointerEvent) => {
+      // A second finger's (or another button's) release must not complete the primary press.
+      if (!e.isPrimary || e.button !== 0) return;
       const pressing = this.holdTimer !== undefined || this.held;
       const wasHold = this.held;
       this.cancelPress();

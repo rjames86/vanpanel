@@ -84,6 +84,41 @@ describe("VanCard", () => {
     }
   });
 
+  it("a non-primary or non-left pointerup does not complete a press", async () => {
+    vi.useFakeTimers();
+    try {
+      const h = mockHass({ "switch.a": "on" });
+      const el = await mount<any>("vu-test-card", { type: "x", entity: "switch.a" }, h);
+      const tile = el.shadowRoot!.querySelector(".tile")!;
+      const info = vi.fn();
+      el.addEventListener("hass-more-info", info);
+      const ev = (type: string, init: PointerEventInit) =>
+        tile.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", ...init }));
+      // First finger down, second finger lifts: no tap.
+      ev("pointerdown", { isPrimary: true, button: 0 });
+      ev("pointerup", { isPrimary: false, button: 0 });
+      // A right-button release during the press doesn't complete it either.
+      ev("pointerup", { isPrimary: true, button: 2 });
+      await Promise.resolve();
+      expect(h.callService).not.toHaveBeenCalled();
+      // The first finger's own release still completes the tap.
+      ev("pointerup", { isPrimary: true, button: 0 });
+      await Promise.resolve();
+      expect(h.callService).toHaveBeenCalledTimes(1);
+      // Same for a hold: a second finger's release after 600 ms doesn't open more-info.
+      ev("pointerdown", { isPrimary: true, button: 0 });
+      vi.advanceTimersByTime(600);
+      ev("pointerup", { isPrimary: false, button: 0 });
+      await Promise.resolve();
+      expect(info).not.toHaveBeenCalled();
+      ev("pointerup", { isPrimary: true, button: 0 });
+      await Promise.resolve();
+      expect(info).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("style overrides set token variables; bad keys rejected", async () => {
     const el = await mount<any>("vu-test-card", { type: "x", entity: "switch.a", style: { "value-size": "32px" } }, mockHass({ "switch.a": "on" }));
     expect(el.style.getPropertyValue("--vu-value-size")).toBe("32px");
