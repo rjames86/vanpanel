@@ -3,6 +3,7 @@ import { VanCard } from "../base/van-card";
 import type { BaseCardConfig } from "../ha/types";
 import { PREFIX } from "../name";
 import { defineCard } from "../register";
+import { fitVars } from "../styles/tokens";
 import { ringDash } from "../util/geometry";
 import { severityColor, type Severity } from "../util/severity";
 
@@ -40,6 +41,8 @@ export class RingCard extends VanCard<RingConfig> {
         color: var(--vu-text);
       }
       .ring {
+        /* The center value sizes against the ring (cqmin = the circle's diameter). */
+        container-type: size;
         flex: 1;
         /* Never collapse: keeps the circle visible even if the host isn't given a height. */
         min-height: 96px;
@@ -68,11 +71,16 @@ export class RingCard extends VanCard<RingConfig> {
         justify-content: center;
         gap: 4px;
       }
+      .center .value {
+        --fit-room: calc(64cqmin - var(--fit-unit, 0) * 8px - 4px);
+        font-size: clamp(14px, min(22cqmin, calc(var(--fit-room) / (var(--fit-chars, 1) * 0.62))), var(--vu-value-size));
+      }
       .center .unit {
         color: var(--vu-muted);
       }
       .status {
-        text-align: center;
+        display: flex;
+        justify-content: center;
         font-size: var(--vu-label-size);
         letter-spacing: 0.08em;
         font-weight: 600;
@@ -82,12 +90,23 @@ export class RingCard extends VanCard<RingConfig> {
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      .status-text,
+      .secondary {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .status-text {
         text-transform: uppercase;
         font-weight: 600;
       }
       .secondary {
         color: var(--vu-muted);
+      }
+      .sep {
+        flex: none;
+        white-space: pre;
       }
     `,
   ];
@@ -139,14 +158,14 @@ export class RingCard extends VanCard<RingConfig> {
             </g>
           </svg>
           <div class="center">
-            <span class="value">${num === null ? "—" : s.value}</span>
+            <span class="value" style=${fitVars(num === null ? "—" : s.value, unit)}>${num === null ? "—" : s.value}</span>
             ${unit ? html`<span class="unit">${unit}</span>` : nothing}
           </div>
         </div>
         ${statusText || secondary
           ? html`<div class="status">
               ${statusText ? html`<span class="status-text" style="color:var(--vu-${color})">${statusText}</span>` : nothing}
-              ${statusText && secondary ? " · " : nothing}${secondary ? html`<span class="secondary">${secondary}</span>` : nothing}
+              ${statusText && secondary ? html`<span class="sep"> · </span>` : nothing}${secondary ? html`<span class="secondary">${secondary}</span>` : nothing}
             </div>`
           : nothing}
       `,

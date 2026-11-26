@@ -52,6 +52,10 @@ export class HistoryCard extends VanCard<HistoryConfig> {
       .title {
         font-size: 16px;
         font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
       }
       stop:first-child {
         stop-opacity: 0.75;

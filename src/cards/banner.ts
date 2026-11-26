@@ -36,10 +36,12 @@ export class BannerCard extends VanCard<BannerConfig> {
         border: 1px solid var(--vu-accent);
       }
       ha-icon {
+        flex: none;
         color: var(--vu-accent);
         --mdc-icon-size: 20px;
       }
       .text {
+        min-width: 0;
         font-weight: 500;
         white-space: nowrap;
         overflow: hidden;

@@ -4,6 +4,7 @@ import { formatNumber } from "../ha/format";
 import type { BaseCardConfig } from "../ha/types";
 import { PREFIX } from "../name";
 import { defineCard } from "../register";
+import { fitVars } from "../styles/tokens";
 import { batteryLabel, flowDirection, type FlowDir } from "./power-flow-logic";
 
 export interface FlowNode {
@@ -46,7 +47,7 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
       .row {
         display: grid;
         grid-auto-flow: column;
-        grid-auto-columns: 1fr;
+        grid-auto-columns: minmax(0, 1fr);
         gap: var(--vu-gap);
         justify-content: center;
       }
@@ -61,6 +62,8 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
         min-width: 50%;
       }
       .node {
+        /* Values and names size against the node's width. */
+        container-type: inline-size;
         background: var(--vu-surface-raised);
         border: 1px solid var(--vu-border);
         border-radius: var(--vu-radius-sm);
@@ -76,8 +79,15 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
         color: var(--vu-accent);
         --mdc-icon-size: 20px;
       }
+      .reading {
+        display: flex;
+        align-items: baseline;
+        max-width: 100%;
+        min-width: 0;
+      }
       .node .value {
-        font-size: 22px;
+        --fit-room: calc(100cqi - var(--fit-unit, 0) * 8px - 3px);
+        font-size: clamp(12px, min(14cqi, calc(var(--fit-room) / (var(--fit-chars, 1) * 0.62))), 22px);
         font-weight: 600;
         line-height: 1.15;
       }
@@ -204,7 +214,7 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
     const { s, text } = this.watts(entity);
     return html`<div class="node ${dir === "idle" ? "dim" : ""}" data-node=${id}>
       ${icon ? html`<ha-icon .icon=${icon}></ha-icon>` : nothing}
-      <div><span class="value">${text}</span>${s.unit ? html`<span class="unit">${s.unit}</span>` : nothing}</div>
+      <div class="reading"><span class="value" style=${fitVars(text, s.unit)}>${text}</span>${s.unit ? html`<span class="unit">${s.unit}</span>` : nothing}</div>
       <span class="label">${name}</span>
       ${extra ?? nothing}
     </div>`;

@@ -3,6 +3,7 @@ import { VanCard } from "../base/van-card";
 import type { BaseCardConfig } from "../ha/types";
 import { PREFIX } from "../name";
 import { defineCard } from "../register";
+import { fitVars } from "../styles/tokens";
 
 export type TankKind = "fresh" | "grey" | "black" | "fuel" | "propane" | "custom";
 
@@ -68,7 +69,9 @@ export class TankCard extends VanCard<TankConfig> {
         gap: 2px;
       }
       .pct {
-        font-size: calc(var(--vu-value-size) * 0.875);
+        /* Shrinks with the tile; ~0.7em per bold digit or percent sign. */
+        font-size: clamp(14px, min(32cqi, calc(100cqi / (var(--fit-chars, 1) * 0.7))), calc(var(--vu-value-size) * 0.875));
+        white-space: nowrap;
         line-height: 1.1;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
@@ -76,6 +79,10 @@ export class TankCard extends VanCard<TankConfig> {
       .amount {
         margin-top: auto;
         align-self: flex-end;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         font-size: var(--vu-unit-size);
         color: var(--vu-muted);
       }
@@ -107,12 +114,13 @@ export class TankCard extends VanCard<TankConfig> {
       pct !== null && c.capacity !== undefined
         ? `${Math.round((c.capacity * pct) / 100)} ${c.capacity_unit ?? "gal"}`
         : undefined;
+    const pctText = pct === null ? "—" : `${Math.round(pct)}%`;
     return this.renderTile(
       html`
         <div class="fill" style="height:${pct ?? 0}%"></div>
         <div class="content">
           <span class="label">${c.name ?? s.name}</span>
-          <span class="pct">${pct === null ? "—" : `${Math.round(pct)}%`}</span>
+          <span class="pct" style=${fitVars(pctText)}>${pctText}</span>
           ${amount ? html`<span class="amount">${amount}</span>` : nothing}
         </div>
       `,

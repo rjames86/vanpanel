@@ -78,6 +78,20 @@ export class PanelCard extends VanCard<PanelConfig> {
         gap: var(--vu-gap);
         margin-bottom: var(--vu-gap);
       }
+      .title,
+      .badge {
+        flex: 0 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* The title gives way first so a badge reading stays whole; only very long badges are cut. */
+      .badge {
+        flex-shrink: 0;
+        max-width: 60%;
+        box-sizing: border-box;
+      }
       .title {
         font-weight: 700;
         letter-spacing: 0.18em;
@@ -94,7 +108,6 @@ export class PanelCard extends VanCard<PanelConfig> {
         font-weight: 600;
         letter-spacing: var(--vu-label-spacing);
         text-transform: uppercase;
-        white-space: nowrap;
       }
       .grid {
         display: grid;

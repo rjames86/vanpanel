@@ -4,6 +4,8 @@ vanpanel is a private library of dark-themed custom Lovelace cards for Home Assi
 
 All cards also accept the shared options `accent` (`green`, `blue`, `amber`, `red`, `grey`, or any CSS color), `style` (token overrides, e.g. `value-size: 32px`), `tap_action`, `hold_action` and `grid_options`.
 
+Text never spills out of a card. Big values (stat, ring, tank, power-flow) and the header title and clock shrink to fit the card's width, down to a floor; past that, and for single-line labels, names, titles, badges and list values, text ends in an ellipsis. Labels give way before numbers, so a reading is cut only when it alone is wider than its space. The `dev/` preview's `stress` page exercises this with long names and big values.
+
 ## stat
 
 A single value with its unit, an optional `MAX` sub-line and an optional progress bar.

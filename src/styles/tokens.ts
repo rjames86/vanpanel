@@ -40,6 +40,15 @@ export const tokens = css`
 `;
 
 export const shared = css`
+  /* Single-line text: never wraps or spills out of its box; ends in an ellipsis instead. */
+  .label,
+  .ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    max-width: 100%;
+  }
   .label {
     text-transform: uppercase;
     color: var(--vu-muted);
@@ -47,18 +56,33 @@ export const shared = css`
     letter-spacing: var(--vu-label-spacing);
     font-weight: 600;
   }
+  /*
+   * Big values shrink to fit their tile (the nearest size container) instead of overflowing:
+   * the smaller of a share of the tile width and the width the text needs (from --fit-chars and
+   * --fit-unit, set by fitVars()), never above the normal size and never below 18px. At normal
+   * sizes this resolves to --vu-value-size; past the floor, the ellipsis is the last resort.
+   */
   .value {
-    font-size: var(--vu-value-size);
+    --fit-room: calc(100cqi - var(--fit-unit, 0) * 8px - 6px);
+    font-size: clamp(18px, min(20cqi, calc(var(--fit-room) / (var(--fit-chars, 1) * 0.62))), var(--vu-value-size));
     font-weight: 300;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .unit {
+    flex: none;
+    white-space: nowrap;
     font-size: var(--vu-unit-size);
     text-transform: uppercase;
     color: var(--vu-accent);
     font-weight: 600;
   }
   .tile {
+    /* Text inside sizes against the tile's width (cqi units). */
+    container-type: inline-size;
     background: var(--vu-card-surface);
     border: 1px solid var(--vu-border);
     border-radius: var(--vu-radius);
@@ -74,6 +98,11 @@ export const shared = css`
     opacity: 0.4;
   }
 `;
+
+/** Inline custom properties for a value that shrinks to fit: its length and its unit's length. */
+export function fitVars(text: string, unit = ""): string {
+  return `--fit-chars:${Math.max(1, text.length)};--fit-unit:${unit.length}`;
+}
 
 const NAMED = new Set(["green", "blue", "amber", "red", "grey"]);
 

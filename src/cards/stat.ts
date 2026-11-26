@@ -3,6 +3,7 @@ import { VanCard } from "../base/van-card";
 import type { BaseCardConfig } from "../ha/types";
 import { PREFIX } from "../name";
 import { defineCard } from "../register";
+import { fitVars } from "../styles/tokens";
 
 export interface StatConfig extends BaseCardConfig {
   entity: string;
@@ -38,18 +39,24 @@ export class StatCard extends VanCard<StatConfig> {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: var(--vu-gap);
       }
       ha-icon {
+        flex: none;
         color: var(--vu-accent);
         --mdc-icon-size: 18px;
       }
       .main {
         flex: 1;
+        min-width: 0;
         display: flex;
         align-items: flex-end;
         gap: 6px;
       }
       .max {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         font-size: var(--vu-label-size);
         letter-spacing: var(--vu-label-spacing);
         text-transform: uppercase;
@@ -118,7 +125,7 @@ export class StatCard extends VanCard<StatConfig> {
           ${c.icon ? html`<ha-icon .icon=${c.icon}></ha-icon>` : nothing}
         </div>
         <div class="main">
-          <span class="value">${s.value}</span>
+          <span class="value" style=${fitVars(s.value, s.unit)}>${s.value}</span>
           ${s.unit ? html`<span class="unit">${s.unit}</span>` : nothing}
         </div>
         ${max !== null ? html`<div class="max">MAX <b>${this.format(max)}${s.unit ? ` ${s.unit}` : ""}</b></div>` : nothing}

@@ -4,6 +4,7 @@ import { VanCard } from "../base/van-card";
 import type { BaseCardConfig } from "../ha/types";
 import { PREFIX } from "../name";
 import { defineCard } from "../register";
+import { fitVars } from "../styles/tokens";
 
 export interface HeaderConfig extends BaseCardConfig {
   title?: string;
@@ -35,12 +36,15 @@ export class HeaderCard extends VanCard<HeaderConfig> {
         color: var(--vu-text);
       }
       .clock {
+        flex: 0 1 auto;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         gap: 4px;
       }
       .time {
-        font-size: var(--vu-value-size);
+        white-space: nowrap;
+        font-size: clamp(18px, 9cqi, var(--vu-value-size));
         font-weight: 600;
         line-height: 1;
       }
@@ -51,12 +55,18 @@ export class HeaderCard extends VanCard<HeaderConfig> {
       }
       .date {
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         font-size: var(--vu-label-size);
         letter-spacing: var(--vu-label-spacing);
         color: var(--vu-muted);
         font-weight: 600;
       }
+      /* Takes the room the clock leaves; the title sizes against it (cqi) and ends in an ellipsis. */
       .titles {
+        flex: 1;
+        min-width: 0;
+        container-type: inline-size;
         display: flex;
         flex-direction: column;
         align-items: flex-end;
@@ -64,10 +74,14 @@ export class HeaderCard extends VanCard<HeaderConfig> {
         text-align: right;
       }
       .title {
-        font-size: calc(var(--vu-value-size) * 0.75);
+        /* ~0.95em per uppercase letter with its 0.3em tracking. */
+        font-size: clamp(12px, calc(100cqi / (var(--fit-chars, 1) * 0.95)), calc(var(--vu-value-size) * 0.75));
         font-weight: 300;
         letter-spacing: 0.3em;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
         text-transform: uppercase;
         line-height: 1;
       }
@@ -155,7 +169,7 @@ export class HeaderCard extends VanCard<HeaderConfig> {
       </div>
       ${title || subtitle
         ? html`<div class="titles">
-            ${title ? html`<div class="title">${title}</div>` : nothing}
+            ${title ? html`<div class="title" style=${fitVars(title)}>${title}</div>` : nothing}
             ${subtitle ? html`<div class="label">${subtitle}</div>` : nothing}
           </div>`
         : nothing}

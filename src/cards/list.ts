@@ -51,15 +51,20 @@ export class ListCard extends VanCard<ListConfig> {
       .row:first-of-type {
         border-top: none;
       }
+      /* The label gives way first so numbers stay whole; only a very long value (over 70%) is cut. */
       .row .label {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        flex: 0 1 auto;
+      }
+      .reading {
+        flex: none;
+        max-width: 70%;
+        min-width: 0;
+        display: flex;
+        align-items: baseline;
       }
       .row .value {
         font-size: 15px;
         font-weight: 400;
-        white-space: nowrap;
       }
       .row .unit {
         margin-left: 4px;
@@ -94,7 +99,7 @@ export class ListCard extends VanCard<ListConfig> {
         const s = this.read(row.entity, { unit: row.unit, decimals: row.decimals, attribute: row.attribute });
         return html`<div class="row">
           <span class="label">${row.name ?? s.name}</span>
-          <span><span class="value">${s.value}</span>${s.unit ? html`<span class="unit">${s.unit}</span>` : nothing}</span>
+          <span class="reading"><span class="value">${s.value}</span>${s.unit ? html`<span class="unit">${s.unit}</span>` : nothing}</span>
         </div>`;
       })}
     `);
