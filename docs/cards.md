@@ -246,3 +246,42 @@ cards:
 Nesting built-in cards: put any standard card config in `cards` (`type: weather-forecast`, `type: map`, `type: thermostat`, ...). Use `type: custom:van-ui-<card>` for library cards. If Home Assistant's card helpers are unavailable, a placeholder showing the card type is rendered; a child whose config is invalid renders a small error message in its slot.
 
 The panel has no tap action of its own; taps go to the children. Default grid size: 12 columns, auto rows.
+
+## power-flow
+
+Sources on top, the battery in the middle and loads at the bottom, joined by elbow connectors. Active connectors are blue and dashed with an animated flow; idle ones are grey and still. Idle node tiles are dimmed. Animation stops under `prefers-reduced-motion`.
+
+```yaml
+type: custom:van-ui-power-flow
+sources:
+  - entity: sensor.solar_power
+    name: Solar
+    icon: mdi:solar-panel
+  - entity: sensor.shore_power
+    name: Shore
+    icon: mdi:power-plug
+battery:
+  entity: sensor.battery_power
+  soc: sensor.battery_soc
+loads:
+  - entity: sensor.dc_load
+    name: DC load
+    icon: mdi:flash
+  - entity: sensor.ac_load
+    name: AC load
+    icon: mdi:power-socket
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `sources` | list | required | 1 to 3 nodes: `entity`, `name`, optional `icon`, optional `invert`. |
+| `battery.entity` | string | required | Battery power sensor in watts. |
+| `battery.soc` | string | none | State of charge entity, shown as `NN%`. |
+| `battery.name` / `battery.icon` | string | `Battery` / `mdi:battery` | Tile label and icon. |
+| `battery.invert` | boolean | `false` | Flip the battery sign convention. |
+| `loads` | list | required | 1 to 3 nodes, same fields as sources. |
+| `idle_threshold` | number | `5` | Watts below which (absolute value) a flow is idle. |
+
+Sign conventions: a source with a positive value is producing (flows toward the battery); a load with a positive value is consuming (flows from the battery to the load); a battery with a positive value is charging, negative is discharging. A negative source or load animates the opposite way. Set `invert: true` on a node whose sensor uses the opposite sign. Tiles always show the absolute value; the direction is conveyed by the connector (and the Charging / Discharging / Idle label on the battery).
+
+Default grid size: 12 columns, 6 rows (minimum 6).
