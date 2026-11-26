@@ -3,16 +3,16 @@ import { PREFIX } from "../name";
 
 const defaults: Record<string, string> = {
   bg: "#0e1420",
-  surface: "#161e2e",
-  "surface-raised": "#1d273a",
+  surface: "#1a2232",
+  "surface-raised": "#222b3d",
   border: "rgba(255,255,255,0.06)",
   text: "#e8edf5",
   muted: "#8a94a8",
-  green: "#34d399",
-  blue: "#60a5fa",
-  amber: "#fbbf24",
-  red: "#f87171",
-  grey: "#64748b",
+  green: "#5cc56b",
+  blue: "#4fa3f7",
+  amber: "#f0b429",
+  red: "#e5534b",
+  grey: "#9aa5b8",
   radius: "14px",
   "radius-sm": "10px",
   pad: "16px",
@@ -21,7 +21,7 @@ const defaults: Record<string, string> = {
   "label-spacing": "0.18em",
   "value-size": "40px",
   "unit-size": "13px",
-  font: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  font: "var(--ha-font-family-body, system-ui, sans-serif)",
 };
 
 const declarations = Object.entries(defaults)
