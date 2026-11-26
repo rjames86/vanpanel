@@ -1,0 +1,125 @@
+# Energy page: power flow, battery, tanks and history.
+# Paste into a dashboard's raw configuration editor (or use it as one view of a larger dashboard).
+#
+# Replace these placeholder entities with your own:
+#
+#   sensor.solar_power            solar input power (W)
+#   sensor.shore_power            shore / generator input power (W)
+#   sensor.battery_power          battery power (W), positive = charging
+#   sensor.battery_soc            battery state of charge (%)
+#   sensor.battery_state          charging / discharging / idle text
+#   sensor.battery_time_remaining time to full or empty (text)
+#   sensor.battery_current        battery current (A)
+#   sensor.battery_voltage        battery voltage (V)
+#   sensor.dc_load_power          DC load power (W)
+#   sensor.ac_load_power          AC load power (W)
+#   switch.inverter               inverter on/off
+#   sensor.fresh_water_level      fresh water level (%)
+#   sensor.grey_water_level       grey water level (%)
+#   sensor.black_water_level      black water level (%)
+#   sensor.solar_voltage          solar array voltage (V)
+title: Energy
+views:
+  - title: Energy
+    path: energy
+    type: sections
+    max_columns: 3
+    background: "#0e1420"
+    sections:
+      # Section 1: header (2 rows) + power flow (6 rows) = 8 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-header
+            title: Sprinter
+          - type: custom:van-ui-power-flow
+            sources:
+              - entity: sensor.solar_power
+                name: Solar
+                icon: mdi:solar-panel
+              - entity: sensor.shore_power
+                name: Shore
+                icon: mdi:power-plug
+            battery:
+              entity: sensor.battery_power
+              soc: sensor.battery_soc
+            loads:
+              - entity: sensor.dc_load_power
+                name: DC load
+                icon: mdi:current-dc
+              - entity: sensor.ac_load_power
+                name: AC load
+                icon: mdi:current-ac
+
+      # Section 2: banner (1) + ring and current (3) + tanks (3) = 7 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-banner
+            entity: switch.inverter
+            name: Inverter
+            icon: mdi:flash
+          - type: custom:van-ui-ring
+            entity: sensor.battery_soc
+            name: Battery SoC
+            severity:
+              red: 0
+              yellow: 20
+              green: 50
+            status: sensor.battery_state
+            secondary: sensor.battery_time_remaining
+          - type: custom:van-ui-stat
+            entity: sensor.battery_current
+            name: Current
+            icon: mdi:flash
+            unit: AMPS
+            decimals: 1
+            max: 50
+            bar: true
+            accent: blue
+            grid_options:
+              rows: 3
+          - type: custom:van-ui-panel
+            title: Tanks
+            columns: 3
+            grid_options:
+              rows: 3
+            cards:
+              - type: custom:van-ui-tank
+                entity: sensor.fresh_water_level
+                name: Fresh
+                kind: fresh
+                capacity: 32
+              - type: custom:van-ui-tank
+                entity: sensor.grey_water_level
+                name: Grey
+                kind: grey
+                capacity: 64
+              - type: custom:van-ui-tank
+                entity: sensor.black_water_level
+                name: Black
+                kind: black
+                capacity: 150
+
+      # Section 3: two history charts (3 + 3) + list (2) = 8 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-history
+            title: State of Charge
+            entities:
+              - sensor.battery_soc
+            y_max: 100
+            grid_options:
+              rows: 3
+          - type: custom:van-ui-history
+            title: DC Consumption
+            entities:
+              - sensor.dc_load_power
+            mode: step
+            grid_options:
+              rows: 3
+          - type: custom:van-ui-list
+            title: Battery and solar
+            rows:
+              - entity: sensor.battery_voltage
+                name: Battery voltage
+              - entity: sensor.solar_voltage
+                name: Solar voltage

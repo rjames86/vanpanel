@@ -1,0 +1,118 @@
+# Control center page: DC outputs, system readings and solar history.
+# Paste into a dashboard's raw configuration editor (or use it as one view of a larger dashboard).
+#
+# Replace these placeholder entities with your own:
+#
+#   switch.dc1 ... switch.dc6     DC output switches
+#   button.wake                   wake-the-panel button
+#   sensor.dc_load_power          DC load power (W), shown as the panel badge
+#   sensor.boot_count             system boot count
+#   sensor.system_temperature     system temperature
+#   sensor.battery_health         battery state of health (%)
+#   sensor.battery_current        battery current (A)
+#   sensor.battery_voltage        battery voltage (V)
+#   sensor.solar_power            solar input power (W)
+#   switch.inverter               inverter on/off
+#   sensor.solar_voltage          solar array voltage (V)
+#
+# Note: switches act immediately when tapped (no confirmation).
+title: Control center
+views:
+  - title: Control
+    path: control
+    type: sections
+    max_columns: 3
+    background: "#0e1420"
+    sections:
+      # Section 1: header (2 rows) + DC outputs panel (5 rows) = 7 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-header
+            title: Sprinter
+          - type: custom:van-ui-panel
+            title: DC outputs
+            badge: sensor.dc_load_power
+            columns: 2
+            grid_options:
+              rows: 5
+            cards:
+              - type: custom:van-ui-toggle
+                entity: switch.dc1
+                name: DC1
+              - type: custom:van-ui-toggle
+                entity: switch.dc2
+                name: DC2
+              - type: custom:van-ui-toggle
+                entity: switch.dc3
+                name: DC3
+              - type: custom:van-ui-toggle
+                entity: switch.dc4
+                name: DC4
+              - type: custom:van-ui-toggle
+                entity: switch.dc5
+                name: DC5
+              - type: custom:van-ui-toggle
+                entity: switch.dc6
+                name: DC6
+              - type: custom:van-ui-toggle
+                entity: button.wake
+                name: Wake
+                icon: mdi:power
+                panel_span: 2
+
+      # Section 2: list (3) + two lines of stats (2 + 2) + banner (1) = 8 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-list
+            title: System info
+            rows:
+              - entity: sensor.boot_count
+                name: System boot count
+              - entity: sensor.system_temperature
+                name: System temperature
+              - entity: sensor.battery_health
+                name: State of health
+          - type: custom:van-ui-stat
+            entity: sensor.battery_current
+            name: Current
+            icon: mdi:flash
+            unit: AMPS
+            decimals: 1
+            max: 50
+            bar: true
+            accent: blue
+          - type: custom:van-ui-stat
+            entity: sensor.battery_voltage
+            name: Voltage
+            icon: mdi:flash
+            unit: VOLTS
+            decimals: 1
+            accent: amber
+          - type: custom:van-ui-stat
+            entity: sensor.solar_power
+            name: Solar
+            icon: mdi:solar-panel
+            max: 600
+            bar: true
+            accent: amber
+          - type: custom:van-ui-stat
+            entity: sensor.dc_load_power
+            name: DC load
+            icon: mdi:current-dc
+          - type: custom:van-ui-banner
+            entity: switch.inverter
+            name: Inverter
+            icon: mdi:flash
+
+      # Section 3: two history charts (4 + 4) = 8 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-history
+            title: Solar Power History
+            entities:
+              - entity: sensor.solar_power
+                color: green
+          - type: custom:van-ui-history
+            title: Solar Voltage History
+            entities:
+              - sensor.solar_voltage

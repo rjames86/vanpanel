@@ -1,0 +1,119 @@
+# Dev van page: built only from entities that exist on the dev van today.
+# Paste into a dashboard's raw configuration editor (or use it as one view of a larger dashboard).
+#
+# Relays and IO outputs on the control panel act immediately when tapped: there is no
+# confirmation step, so check what a relay drives before you flip it.
+title: Dev van
+views:
+  - title: Dev van
+    path: dev-van
+    type: sections
+    max_columns: 3
+    background: "#0e1420"
+    sections:
+      # Section 1: header (2 rows) + climate panel (6 rows) = 8 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-header
+            title: Sprinter
+          - type: custom:van-ui-panel
+            title: Climate
+            columns: 2
+            grid_options:
+              rows: 6
+            cards:
+              - type: thermostat
+                entity: climate.van_roamiq_thermostat
+                panel_span: 2
+              - type: custom:van-ui-stat
+                entity: sensor.van_roamiq_temperature
+                name: Temperature
+                icon: mdi:thermometer
+                accent: amber
+              - type: custom:van-ui-stat
+                entity: sensor.van_roamiq_humidity
+                name: Humidity
+                icon: mdi:water-percent
+                accent: blue
+
+      # Section 2: screen banner (1) + relays panel (4) + screen buttons panel (3) = 8 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-banner
+            entity: binary_sensor.van_roamiq_screen
+            name: Screen
+            icon: mdi:monitor
+          - type: custom:van-ui-panel
+            title: Relays and outputs
+            columns: 2
+            grid_options:
+              rows: 4
+            cards:
+              - type: custom:van-ui-toggle
+                entity: switch.van_roamiq_relay_1
+                name: Relay 1
+              - type: custom:van-ui-toggle
+                entity: switch.van_roamiq_relay_2
+                name: Relay 2
+              - type: custom:van-ui-toggle
+                entity: switch.van_roamiq_io_output_1
+                name: IO output 1
+              - type: custom:van-ui-toggle
+                entity: switch.van_roamiq_io_output_2
+                name: IO output 2
+              - type: custom:van-ui-toggle
+                entity: light.van_roamiq_led
+                name: LED
+                variant: switch
+                panel_span: 2
+          - type: custom:van-ui-panel
+            title: Screen
+            columns: 1
+            grid_options:
+              rows: 3
+            cards:
+              - type: custom:van-ui-toggle
+                entity: button.van_roamiq_wake_screen
+                name: Wake screen
+                icon: mdi:monitor-shimmer
+              - type: custom:van-ui-toggle
+                entity: button.van_roamiq_sleep_screen
+                name: Sleep screen
+                icon: mdi:monitor-off
+              - type: custom:van-ui-toggle
+                entity: button.van_roamiq_reload
+                name: Reload
+                icon: mdi:reload
+
+      # Section 3: usage rings (3) + system list (5) = 8 rows
+      - type: grid
+        cards:
+          - type: custom:van-ui-ring
+            entity: sensor.van_roamiq_cpu_usage
+            name: Panel CPU
+            severity:
+              green: 0
+              yellow: 70
+              red: 90
+          - type: custom:van-ui-ring
+            entity: sensor.van_roamiq_ram_usage
+            name: Panel RAM
+            severity:
+              green: 0
+              yellow: 70
+              red: 90
+          - type: custom:van-ui-list
+            title: System
+            rows:
+              - entity: sensor.van_roamiq_soc_temperature
+                name: Panel SoC temperature
+              - entity: sensor.system_monitor_processor_temperature
+                name: Host temperature
+              - entity: sensor.system_monitor_processor_use
+                name: Host CPU
+              - entity: sensor.system_monitor_memory_usage
+                name: Host memory
+              - entity: sensor.system_monitor_disk_usage
+                name: Host disk
+              - entity: sensor.roamiq_up_since
+                name: Up since
