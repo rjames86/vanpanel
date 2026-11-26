@@ -27,8 +27,12 @@ describe("colour presets", () => {
     expect(PRESET_NAMES).toEqual(["green", "copper", "ocean"]);
     expect(DEFAULT_THEME_ENTITY).toBe("input_select.vanpanel_theme");
     expect(PRESETS.green.tokens).toEqual({ accent: "#5cc56b" });
-    expect(PRESETS.copper.tokens).toMatchObject({ accent: "#d98a4e", surface: "#221c18", "surface-raised": "#2c241f" });
-    expect(PRESETS.ocean.tokens).toMatchObject({ accent: "#3fc7c9", surface: "#162236", "surface-raised": "#1d2c44" });
+    expect(PRESETS.copper.tokens).toEqual({ accent: "#d98a4e" });
+    expect(PRESETS.ocean.tokens).toEqual({ accent: "#3fc7c9" });
+  });
+
+  it("presets only change the accent, never the surfaces", () => {
+    for (const name of PRESET_NAMES) expect(Object.keys(PRESETS[name].tokens)).toEqual(["accent"]);
   });
 
   it("presets never change the meaning colours", () => {
@@ -57,14 +61,14 @@ describe("VanCard theme selection", () => {
     expect(prop(el, "surface")).toBe("");
   });
 
-  it("helper state 'Copper' applies the copper tokens", async () => {
+  it("helper state 'Copper' applies the copper accent and leaves the surfaces alone", async () => {
     const el = await mount<any>(TAG, { type: "x" }, mockHass({ [DEFAULT_THEME_ENTITY]: "Copper" }));
     expect(prop(el, "accent")).toBe("#d98a4e");
-    expect(prop(el, "surface")).toBe("#221c18");
-    expect(prop(el, "surface-raised")).toBe("#2c241f");
+    expect(prop(el, "surface")).toBe("");
+    expect(prop(el, "surface-raised")).toBe("");
   });
 
-  it("changing the helper re-renders and swaps tokens, removing ones the new preset doesn't set", async () => {
+  it("changing the helper re-renders and swaps the accent", async () => {
     const el = await mount<any>(TAG, { type: "x", entity: "sensor.a" }, mockHass({ "sensor.a": "1", [DEFAULT_THEME_ENTITY]: "Copper" }));
     const n = el.renders;
     withState(el, DEFAULT_THEME_ENTITY, "Green");
@@ -76,7 +80,7 @@ describe("VanCard theme selection", () => {
     withState(el, DEFAULT_THEME_ENTITY, "Ocean");
     await el.updateComplete;
     expect(prop(el, "accent")).toBe("#3fc7c9");
-    expect(prop(el, "surface")).toBe("#162236");
+    expect(prop(el, "surface")).toBe("");
   });
 
   it("config.theme overrides the helper", async () => {

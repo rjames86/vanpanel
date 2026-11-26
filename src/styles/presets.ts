@@ -1,8 +1,8 @@
 import { PREFIX } from "../name";
 
 /**
- * Built-in colour presets. Each sets a subset of the design tokens (written onto a card host as
- * `--vanpanel-<token>`); anything a preset leaves out keeps its default. The meaning colours
+ * Built-in accent colour presets (written onto a card host as `--vanpanel-accent`). They change only
+ * the accent: icons, units, on states, bars and default arcs. Backgrounds and surfaces stay the same. The meaning colours
  * (green, blue, amber, red, grey: ok, info, warn, critical, inactive) are never changed.
  */
 export interface Preset {
@@ -13,16 +13,8 @@ export interface Preset {
 
 export const PRESETS = {
   green: { label: "Green", tokens: { accent: "#5cc56b" } },
-  copper: {
-    label: "Copper",
-    tokens: {
-      accent: "#d98a4e",
-      surface: "#221c18",
-      "surface-raised": "#2c241f",
-      border: "rgba(255,220,190,0.08)",
-    },
-  },
-  ocean: { label: "Ocean", tokens: { accent: "#3fc7c9", surface: "#162236", "surface-raised": "#1d2c44" } },
+  copper: { label: "Copper", tokens: { accent: "#d98a4e" } },
+  ocean: { label: "Ocean", tokens: { accent: "#3fc7c9" } },
 } satisfies Record<string, Preset>;
 
 export type PresetName = keyof typeof PRESETS;
