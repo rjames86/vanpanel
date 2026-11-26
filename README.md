@@ -30,13 +30,14 @@ Example dashboards (HA sections-view YAML) are in [examples/](examples/): `energ
 | `HA_URL` | Home Assistant base URL, e.g. `http://homeassistant.local:8123` |
 | `HA_TOKEN` | A long-lived access token (kept in the environment only, never written to a file) |
 | `HA_SSH` | SSH target for the Terminal & SSH app, e.g. `root@homeassistant.local` |
+| `HA_SSH_PORT` | Optional SSH port (default `22`) |
 
 ```sh
 npm install
 HA_URL=... HA_TOKEN=... HA_SSH=... npm run deploy
 ```
 
-The bundle lands in `/config/www/van-ui/` and is served as `/local/van-ui/van-ui.js?v=<version>+<git short sha>`, registered as a resource of type `module`. Then paste an example from `examples/` into a dashboard's raw configuration editor.
+The bundle lands in `/homeassistant/www/van-ui/` (or `/config/www/van-ui/` when that is the config directory name) and is served as `/local/van-ui/van-ui.js?v=<version>+<git short sha>`, registered as a resource of type `module`. Then paste an example from `examples/` into a dashboard's raw configuration editor.
 
 ## Update
 

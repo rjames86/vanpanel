@@ -7,7 +7,8 @@
     "check:size": "node scripts/check-size.mjs",
     "dev": "vite --config vite.config.ts dev/",
     "typecheck": "tsc --noEmit",
-    "check:fit": "node scripts/check-fit.mjs"
+    "check:fit": "node scripts/check-fit.mjs",
+    "deploy": "node scripts/deploy.mjs"
   },
   "type": "module",
   "private": true,
