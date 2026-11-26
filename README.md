@@ -23,7 +23,7 @@ Example dashboards (HA sections-view YAML) are in [examples/](examples/): `energ
 
 ## Install
 
-`npm run deploy` builds the bundle, copies it to Home Assistant over SSH and registers it as a dashboard resource. It needs the **Terminal & SSH** app running on Home Assistant, and three environment variables:
+`npm run deploy` builds the bundle, copies it to Home Assistant over SSH and registers it as a dashboard resource. It needs Node 22 or newer (for the global `WebSocket`), the **Terminal & SSH** app running on Home Assistant, and three environment variables:
 
 | Variable | Meaning |
 | --- | --- |
@@ -37,7 +37,7 @@ npm install
 HA_URL=... HA_TOKEN=... HA_SSH=... npm run deploy
 ```
 
-The bundle lands in `/homeassistant/www/van-ui/` (or `/config/www/van-ui/` when that is the config directory name) and is served as `/local/van-ui/van-ui.js?v=<version>+<git short sha>`, registered as a resource of type `module`. Then paste an example from `examples/` into a dashboard's raw configuration editor.
+The bundle lands in `/homeassistant/www/van-ui/` (or `/config/www/van-ui/` when that is the config directory name) and is served as `/local/van-ui/van-ui.js?v=<version>+<git short sha>` (plus `.dirty<unix time>` when the working tree has uncommitted changes), registered as a resource of type `module`. Then paste an example from `examples/` into a dashboard's raw configuration editor.
 
 ## Update
 

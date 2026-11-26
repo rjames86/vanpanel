@@ -12,6 +12,9 @@
   },
   "type": "module",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "lit": "^3.3.3"
   },

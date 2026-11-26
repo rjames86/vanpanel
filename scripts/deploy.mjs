@@ -3,6 +3,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { planResource } from "./resource-plan.mjs";
+import { validatePort, validateSshTarget } from "./validate.mjs";
 
 const TIMEOUT_MS = 15000;
 const REMOTE_SUBDIR = "www/van-ui";
@@ -17,8 +18,8 @@ const { HA_URL, HA_TOKEN, HA_SSH } = process.env;
 const HA_SSH_PORT = process.env.HA_SSH_PORT || "22";
 
 if (!HA_URL || !HA_TOKEN || !HA_SSH) fail("HA_URL, HA_TOKEN and HA_SSH are required");
-if (!/^[A-Za-z0-9._-]+@[A-Za-z0-9._-]+$/.test(HA_SSH)) fail("HA_SSH must look like user@host");
-if (!/^\d{1,5}$/.test(HA_SSH_PORT)) fail("HA_SSH_PORT must be numeric");
+if (!validateSshTarget(HA_SSH)) fail("HA_SSH must look like user@host");
+if (!validatePort(HA_SSH_PORT)) fail("HA_SSH_PORT must be a port number from 1 to 65535");
 
 let baseUrl;
 try {
@@ -30,7 +31,7 @@ if (!["http:", "https:"].includes(baseUrl.protocol)) fail("HA_URL must start wit
 const wsUrl = `${baseUrl.protocol === "https:" ? "wss:" : "ws:"}//${baseUrl.host}/api/websocket`;
 
 function run(cmd, args, opts = {}) {
-  return execFileSync(cmd, args, { encoding: "utf8", ...opts });
+  return execFileSync(cmd, args, { encoding: "utf8", timeout: 60000, ...opts });
 }
 
 // 1. Build.
@@ -45,14 +46,15 @@ const version = `${pkg.version}+${sha}${dirty ? `.dirty${Math.floor(Date.now() /
 const resourceUrl = `${PUBLIC_PATH}?v=${version}`;
 
 // 3. Copy over SSH.
-const sshArgs = ["-p", HA_SSH_PORT];
+const sshOpts = ["-o", "ConnectTimeout=15", "-o", "BatchMode=yes"];
+const sshArgs = ["-p", HA_SSH_PORT, ...sshOpts];
 let configDir;
 try {
-  configDir = run("ssh", [...sshArgs, HA_SSH, "if [ -d /homeassistant ]; then echo /homeassistant; else echo /config; fi"]).trim();
+  configDir = run("ssh", [...sshArgs, "--", HA_SSH, "if [ -d /homeassistant ]; then echo /homeassistant; else echo /config; fi"]).trim();
   if (!/^\/(homeassistant|config)$/.test(configDir)) fail(`unexpected config dir from host: ${configDir}`);
   const target = `${configDir}/${REMOTE_SUBDIR}`;
-  run("ssh", [...sshArgs, HA_SSH, `mkdir -p ${target}`]);
-  run("scp", ["-P", HA_SSH_PORT, "dist/van-ui.js", `${HA_SSH}:${target}/van-ui.js`]);
+  run("ssh", [...sshArgs, "--", HA_SSH, `mkdir -p ${target}`]);
+  run("scp", ["-P", HA_SSH_PORT, ...sshOpts, "--", "dist/van-ui.js", `${HA_SSH}:${target}/van-ui.js`]);
 } catch (err) {
   fail(`ssh/scp failed: ${err.message.split("\n")[0]}`);
 }
