@@ -73,6 +73,14 @@ describe("VanCard", () => {
     expect(el.style.getPropertyValue("--vu-accent")).toBe("var(--vu-green)");
   });
 
+  it("renders an unavailable placeholder before hass is set", async () => {
+    const el = document.createElement("vu-test-card") as any;
+    el.setConfig({ type: "x", entity: "sensor.a" });
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector(".tile")!.textContent).toContain("—");
+  });
+
   it("defineCard registers once and lists in customCards", () => {
     defineCard("vu-reg-test", class extends HTMLElement {}, { name: "T", description: "d" });
     defineCard("vu-reg-test", class extends HTMLElement {}, { name: "T", description: "d" });

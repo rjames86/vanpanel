@@ -48,7 +48,10 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
   }
 
   protected read(entityId?: string, opts?: ReadEntityOptions): FormattedState {
-    return readEntity(this.hass as HomeAssistant, entityId, opts);
+    if (!this.hass) {
+      return { available: false, value: "—", unit: "", raw: "", num: null, name: entityId ?? "" };
+    }
+    return readEntity(this.hass, entityId, opts);
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
