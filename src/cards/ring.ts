@@ -41,7 +41,8 @@ export class RingCard extends VanCard<RingConfig> {
       }
       .ring {
         flex: 1;
-        min-height: 0;
+        /* Never collapse: keeps the circle visible even if the host isn't given a height. */
+        min-height: 96px;
         position: relative;
         display: flex;
         align-items: center;

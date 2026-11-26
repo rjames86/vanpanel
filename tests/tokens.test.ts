@@ -11,3 +11,8 @@ it.each([
 ])("palette default %s is %s", (name, hex) => {
   expect(tokens.cssText).toContain(`--vu-${name}: var(--${PREFIX}-${name}, ${hex})`);
 });
+
+it("cards fill the grid cell Home Assistant gives them", () => {
+  expect(tokens.cssText).toMatch(/display:\s*block/);
+  expect(tokens.cssText).toMatch(/height:\s*100%/);
+});

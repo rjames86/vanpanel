@@ -33,6 +33,9 @@ export const tokens = css`
     ${unsafeCSS(declarations)}
     --vu-accent: var(--vu-green);
     --vu-card-surface: var(--vu-surface);
+    /* Fill the grid cell Home Assistant gives the card (sections view sizes the cell, not the card). */
+    display: block;
+    height: 100%;
   }
 `;
 
