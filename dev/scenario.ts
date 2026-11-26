@@ -30,7 +30,38 @@ const STATIC: Record<string, { state: string; attrs: Attrs }> = {
   "button.wake": { state: "unknown", attrs: { friendly_name: "Wake" } },
   "sensor.boot_count": { state: "17", attrs: { friendly_name: "System boot count" } },
   "sensor.battery_health": { state: "100", attrs: { friendly_name: "State of health", unit_of_measurement: "%" } },
+  ...stressStates(),
 };
+
+/** Deliberately long names and big values for the "stress" preview page (fixed, not simulated). */
+function stressStates(): Record<string, { state: string; attrs: Attrs }> {
+  const w = (state: string, friendly_name: string) => ({ state, attrs: { friendly_name, unit_of_measurement: "W" } });
+  return {
+    "sensor.stress_aux_voltage": { state: "9999.9", attrs: { friendly_name: "Rear auxiliary battery bank voltage sensor", unit_of_measurement: "V" } },
+    "sensor.stress_inverter_power": w("123456.7", "Inverter charger continuous output power"),
+    "sensor.stress_solar": w("123456.7", "Roof solar array"),
+    "sensor.stress_alternator": w("98765.4", "Alternator via DC-DC charger"),
+    "sensor.stress_shore": w("88888.8", "Shore power inlet (campground)"),
+    "sensor.stress_battery": w("-123456.7", "Rear auxiliary battery bank"),
+    "sensor.stress_soc": { state: "9999", attrs: { friendly_name: "Rear auxiliary battery bank state of charge", unit_of_measurement: "%" } },
+    "sensor.stress_status": { state: "Bulk charging with absorption pending", attrs: { friendly_name: "Charger status" } },
+    "sensor.stress_remaining": { state: "12345d 23h", attrs: { friendly_name: "Time remaining" } },
+    "sensor.stress_dc_load": w("77777.7", "DC distribution panel"),
+    "sensor.stress_ac_load": w("66666.6", "Inverter AC outlets and microwave"),
+    "sensor.stress_fridge": w("55555.5", "Compressor fridge and freezer"),
+    "sensor.stress_fresh": { state: "100", attrs: { friendly_name: "Under-floor fresh water tank", unit_of_measurement: "%" } },
+    "sensor.stress_grey": { state: "99", attrs: { friendly_name: "Shower and galley grey water tank", unit_of_measurement: "%" } },
+    "sensor.stress_firmware": { state: "v12.345.6789-beta.42+build.20261126", attrs: { friendly_name: "Charge controller firmware version" } },
+    "sensor.stress_serial": { state: "HQ2026-ABCDEFGHIJKLMNOPQRSTUVWXYZ", attrs: { friendly_name: "Battery monitor serial number" } },
+    "sensor.stress_energy": { state: "1234567.89", attrs: { friendly_name: "Lifetime solar energy harvested", unit_of_measurement: "kWh" } },
+    "switch.stress_heater": { state: "on", attrs: { friendly_name: "Diesel air heater and hot water boiler" } },
+    "switch.stress_lights": { state: "off", attrs: { friendly_name: "Exterior awning and ground lights" } },
+    "switch.stress_fan": { state: "on", attrs: { friendly_name: "Roof ventilation fan (rear bedroom)" } },
+    "switch.stress_pump": { state: "off", attrs: { friendly_name: "Fresh water pump and accumulator" } },
+    "button.stress_reset": { state: "unknown", attrs: { friendly_name: "Reset battery monitor statistics" } },
+    "switch.stress_inverter": { state: "on", attrs: { friendly_name: "Inverter charger remote on/off switch" } },
+  };
+}
 
 const UNITS: Record<string, Attrs> = {
   "sensor.solar_power": { friendly_name: "Solar", unit_of_measurement: "W" },

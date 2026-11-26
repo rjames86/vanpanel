@@ -11,7 +11,7 @@ import { createServer } from "vite";
 const VIEWPORT = { width: 1280, height: 632 };
 const HA_BAR = 56;
 const MAX_SECTION = 8 * 56 + 7 * 8;
-const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ["energy", "control"];
+const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ["energy", "control", "stress"];
 const SETTLE_MS = 1500;
 
 const d = new Date();

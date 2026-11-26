@@ -93,9 +93,22 @@ describe("mock hass", () => {
 });
 
 describe("pages", () => {
-  it("defines energy and control with three sections each", () => {
-    expect(Object.keys(PAGES)).toEqual(["energy", "control"]);
+  it("defines energy, control and stress with three sections each", () => {
+    expect(Object.keys(PAGES)).toEqual(["energy", "control", "stress"]);
     for (const page of Object.values(PAGES)) expect(page.sections).toHaveLength(3);
     expect(rowsHeight(8)).toBe(504);
+  });
+
+  it("every entity the stress page names exists in the scenario", () => {
+    const ids = new Set<string>();
+    const visit = (v: unknown, key = ""): void => {
+      if (typeof v === "string" && ["entity", "soc", "badge", "status", "secondary"].includes(key) && /^[a-z_]+\.[a-z0-9_]+$/.test(v)) ids.add(v);
+      else if (Array.isArray(v)) v.forEach((x) => visit(x));
+      else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) visit(x, k);
+    };
+    visit(PAGES.stress!.sections);
+    const sc = createScenario(todayAt("07:20", DAY));
+    expect(ids.size).toBeGreaterThan(15);
+    for (const id of ids) expect(sc.initial[id], id).toBeDefined();
   });
 });

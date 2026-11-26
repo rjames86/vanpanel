@@ -152,7 +152,90 @@ const control: PageDef = {
   ],
 };
 
-export const PAGES: Record<string, PageDef> = { energy, control };
+/** Long names, long titles and big values on every card kind: text must shrink or ellipsize, never overflow. */
+const stress: PageDef = {
+  title: "Stress",
+  sections: [
+    [
+      { type: t("header"), title: "Grand Tour Expedition Sprinter 4x4", subtitle: "Boondocking somewhere very far from anywhere" },
+      {
+        type: t("panel"),
+        title: "Electrical system overview and energy flow",
+        badge: "sensor.stress_inverter_power",
+        grid_options: { rows: 6 },
+        columns: 1,
+        cards: [
+          {
+            type: t("power-flow"),
+            style: { pad: "0px", "card-surface": "transparent", border: "transparent" },
+            sources: [
+              { entity: "sensor.stress_solar", name: "Roof solar array (600 W)", icon: "mdi:solar-panel" },
+              { entity: "sensor.stress_alternator", name: "Alternator via DC-DC charger", icon: "mdi:engine" },
+              { entity: "sensor.stress_shore", name: "Shore power inlet (campground)", icon: "mdi:power-plug" },
+            ],
+            battery: { entity: "sensor.stress_battery", soc: "sensor.stress_soc", name: "Rear auxiliary battery bank voltage sensor" },
+            loads: [
+              { entity: "sensor.stress_dc_load", name: "DC distribution panel", icon: "mdi:current-dc" },
+              { entity: "sensor.stress_ac_load", name: "Inverter AC outlets and microwave", icon: "mdi:current-ac" },
+              { entity: "sensor.stress_fridge", name: "Compressor fridge and freezer", icon: "mdi:fridge" },
+            ],
+          },
+        ],
+      },
+    ],
+    [
+      { type: t("stat"), entity: "sensor.stress_inverter_power", icon: "mdi:flash", max: 999999, bar: true, accent: "blue" },
+      { type: t("stat"), entity: "sensor.stress_aux_voltage", icon: "mdi:flash", unit: "VOLTS", decimals: 1, max: 99999, accent: "amber" },
+      {
+        type: t("ring"),
+        entity: "sensor.stress_soc",
+        max: 10000,
+        status: "sensor.stress_status",
+        secondary: "sensor.stress_remaining",
+        grid_options: { rows: 3 },
+      },
+      {
+        type: t("panel"),
+        title: "Fresh and grey water holding tanks",
+        badge: "Winterized since last November",
+        columns: 2,
+        grid_options: { columns: 6, rows: 3 },
+        cards: [
+          { type: t("tank"), entity: "sensor.stress_fresh", kind: "fresh", capacity: 12345 },
+          { type: t("tank"), entity: "sensor.stress_grey", kind: "grey", capacity: 99999, capacity_unit: "litres" },
+        ],
+      },
+      { type: t("banner"), entity: "switch.stress_inverter", icon: "mdi:flash" },
+    ],
+    [
+      {
+        type: t("list"),
+        title: "Charge controller and battery monitor diagnostics",
+        rows: [
+          { entity: "sensor.stress_firmware" },
+          { entity: "sensor.stress_serial" },
+          { entity: "sensor.stress_energy" },
+        ],
+      },
+      {
+        type: t("panel"),
+        title: "Auxiliary DC outputs and accessory relays",
+        badge: "sensor.stress_dc_load",
+        columns: 2,
+        grid_options: { rows: 3 },
+        cards: [
+          { type: t("toggle"), entity: "switch.stress_heater" },
+          { type: t("toggle"), entity: "switch.stress_lights" },
+          { type: t("toggle"), entity: "button.stress_reset", icon: "mdi:restart", panel_span: 2 },
+        ],
+      },
+      { type: t("toggle"), entity: "switch.stress_fan" },
+      { type: t("toggle"), entity: "switch.stress_pump" },
+    ],
+  ],
+};
+
+export const PAGES: Record<string, PageDef> = { energy, control, stress };
 
 type CardElement = HTMLElement & {
   setConfig(c: unknown): void;
