@@ -30,7 +30,7 @@ On each van (Home Assistant with the Marketplace available):
 1. Settings, Marketplace, menu (three dots), **Add from link**.
 2. Paste the repository URL: `https://github.com/rjames86/vanpanel`, choose the type **Plugin** (dashboard), and confirm.
 3. Download the latest release. The Marketplace copies `vanpanel.js` onto the van (it keeps working offline) and registers the dashboard resource itself.
-4. Hard-refresh the dashboard, then paste an example from `examples/` into a dashboard's raw configuration editor. This applies to every later update too: an open dashboard keeps running the old version until the page reloads, so on a wall panel use the panel's reload (on the dev van: `button.van_roamiq_reload`) or reload the browser.
+4. Hard-refresh the dashboard, then paste an example from `examples/` into a dashboard's raw configuration editor. This applies to every later update too: an open dashboard keeps running the old version until the page reloads, so on a wall panel use the panel's reload button or reload the browser.
 
 ## Releasing
 
@@ -42,27 +42,11 @@ Run it from a clean `main` with an `origin` remote and `gh` signed in. It runs t
 
 Before changing anything it checks that `gh` is signed in, `main` is not behind `origin/main`, and the tag does not exist locally or on the remote. If a step fails part-way, the command prints what state was left and the exact command to finish. For example, if only the GitHub release failed: `gh release create vX.Y.Z dist/vanpanel.js --verify-tag --title vX.Y.Z`. A failed build or commit undoes the version bump.
 
-## Updating all vans
+## Updating
 
-`npm run fleet` calls Home Assistant's `update.install` on the vanpanel update entity of every reachable van, over Tailscale, and prints one line per van (updated, up to date, offline or error). It needs Node 22 or newer (global `WebSocket`) and the 1Password CLI (`op`), signed in.
+After a new release, each van shows the update under Settings → Updates (and in the Marketplace); install it there.
 
-```sh
-npm run fleet -- --check            # report installed vs latest, change nothing
-npm run fleet                       # update every van that has an update
-npm run fleet -- sprinter ducato    # only these vans
-```
-
-Vans are listed in the van repo (`VANPANEL_VAN_REPO`, default `../homeassistant-van`) as `vans/<slug>/van.yaml`; the `_template` folder is skipped. Add a block to each:
-
-```yaml
-vanpanel:
-  ha_url: https://sprinter.tail1234.ts.net:8123
-  token_ref: op://Vans/sprinter/vanpanel-token   # 1Password reference to a long-lived access token
-```
-
-Tokens are read with `op read` at run time and never stored or printed. Vans that cannot be reached are reported as offline and skipped; the exit code is 1 only if a van reports an error (for example vanpanel not installed).
-
-Installing an update does not touch dashboards that are already open: an always-on wall panel keeps running the old version until its page reloads. After an update, reload each panel with its reload button (on the dev van: `button.van_roamiq_reload`) or reload the browser. When at least one van was updated, `npm run fleet` ends with a line reminding you of this.
+An open dashboard keeps running the old version until the page reloads, so after an update reload each wall panel (its reload button, or reload the browser).
 
 ## Develop
 

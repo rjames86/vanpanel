@@ -5,7 +5,6 @@ Deferred findings from the task reviews and the final whole-branch review (2026-
 ## Before installing on customer vans
 
 - **Text scaling:** values and titles use fixed sizes, so long van or entity names overflow or get cropped. The spec says text should scale down rather than overflow. Use `clamp()` or container queries, plus ellipsis on labels.
-- **Fleet:** the 15 s timeout also covers `update.install`, so a slow download is reported as an error even though the install continues. An unavailable update entity is reported as "current". An empty van list exits 0 before the unknown-slug check.
 - **Power-flow animation:** measure its CPU cost on the R128 panel; if it's high, use `steps()` timing or a slower cycle.
 - **Touch:** `pointerup` lacks the `isPrimary`/`button` guard that `pointerdown` has, so a second finger's release can complete the first press.
 

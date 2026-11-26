@@ -111,4 +111,4 @@ try {
 } catch {
   fail(`Release commit and tag ${tag} are pushed but the GitHub release was not created. Finish with: ${finishCmd}`);
 }
-console.log(`Released ${tag}. Run "npm run fleet" to update the vans.`);
+console.log(`Released ${tag}. Each van will show the update in its own Settings.`);

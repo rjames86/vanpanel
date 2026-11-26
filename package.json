@@ -8,8 +8,7 @@
     "dev": "vite --config vite.config.ts dev/",
     "typecheck": "tsc --noEmit",
     "check:fit": "node scripts/check-fit.mjs",
-    "release": "node scripts/release.mjs",
-    "fleet": "node scripts/fleet.mjs"
+    "release": "node scripts/release.mjs"
   },
   "type": "module",
   "private": true,
