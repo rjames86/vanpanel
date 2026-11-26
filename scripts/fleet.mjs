@@ -72,7 +72,13 @@ function withHa(haUrl, token, work) {
     ws.addEventListener("error", () => finish(connected ? new Error("connection error") : new Offline("could not connect")));
     ws.addEventListener("close", () => finish(connected ? new Error("connection closed early") : new Offline("could not connect")));
     ws.addEventListener("message", async (event) => {
-      const msg = JSON.parse(String(event.data));
+      let msg;
+      try {
+        msg = JSON.parse(String(event.data));
+      } catch {
+        finish(new Error("received a non-JSON message from Home Assistant"));
+        return;
+      }
       if (msg.type === "auth_required") {
         connected = true;
         ws.send(JSON.stringify({ type: "auth", access_token: token }));

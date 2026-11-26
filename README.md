@@ -1,6 +1,6 @@
 # vanpanel
 
-A private library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards on a 1280 x 632 wall panel. Ten cards ship in one ES module (`vanpanel.js`, at most 150 KB, no runtime network loads, `lit` as the only dependency) and are configured in YAML only.
+A library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards on a 1280 x 632 wall panel. Ten cards ship in one ES module (`vanpanel.js`, at most 150 KB, no runtime network loads, `lit` as the only dependency) and are configured in YAML only.
 
 ## Cards
 
@@ -36,7 +36,9 @@ On each van (Home Assistant with the Marketplace available):
 npm run release -- patch      # or minor / major; add --yes to skip the confirmation
 ```
 
-Run it from a clean `main` with an `origin` remote and `gh` signed in. It runs the tests, typecheck and build, bumps `package.json`, commits `Release vX.Y.Z`, tags, pushes, and creates a GitHub release with `dist/vanpanel.js` attached (notes come from the commit subjects since the previous tag). Each van then shows the update in its own Settings.
+Run it from a clean `main` with an `origin` remote and `gh` signed in. It runs the tests, typecheck and build, bumps `package.json`, commits `Release vX.Y.Z`, creates an annotated tag, pushes `main` and then the tag, and creates a GitHub release with `dist/vanpanel.js` attached (notes come from the commit subjects since the previous tag, or all commits for the first release; earlier `Release v...` commits are left out). Each van then shows the update in its own Settings.
+
+Before changing anything it checks that `gh` is signed in, `main` is not behind `origin/main`, and the tag does not exist locally or on the remote. If a step fails part-way, the command prints what state was left and the exact command to finish. For example, if only the GitHub release failed: `gh release create vX.Y.Z dist/vanpanel.js --verify-tag --title vX.Y.Z`. A failed build or commit undoes the version bump.
 
 ## Updating all vans
 

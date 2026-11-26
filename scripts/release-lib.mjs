@@ -15,3 +15,16 @@ export function releaseNotes(commitSubjects) {
   const lines = commitSubjects.map((s) => s.trim()).filter(Boolean).map((s) => `- ${s}`);
   return lines.length ? lines.join("\n") : "Maintenance release";
 }
+
+/** Human-readable reasons a release must not start; empty when safe. */
+export function preflightProblems({ branch, clean, hasOrigin, behind, tagLocal, tagRemote, ghOk }, tag) {
+  const problems = [];
+  if (branch !== "main") problems.push(`must be on branch main (on ${branch})`);
+  if (!clean) problems.push("working tree is not clean");
+  if (!hasOrigin) problems.push("no origin remote configured");
+  else if (behind > 0) problems.push(`local main is ${behind} commit(s) behind origin/main; pull first`);
+  if (tagLocal) problems.push(`tag ${tag} already exists locally`);
+  if (tagRemote) problems.push(`tag ${tag} already exists on origin`);
+  if (!ghOk) problems.push("gh is missing or not signed in (gh auth status failed)");
+  return problems;
+}

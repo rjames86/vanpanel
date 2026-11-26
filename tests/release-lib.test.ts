@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain .mjs without types
-import { nextVersion, releaseNotes } from "../scripts/release-lib.mjs";
+import { nextVersion, preflightProblems, releaseNotes } from "../scripts/release-lib.mjs";
 
 describe("nextVersion", () => {
   it.each([
@@ -19,4 +19,14 @@ describe("releaseNotes", () => {
   it("makes a bullet list", () => expect(releaseNotes(["Add tank card", "Fix ring"])).toBe("- Add tank card\n- Fix ring"));
   it("falls back when empty", () => expect(releaseNotes([])).toBe("Maintenance release"));
   it("skips blank subjects", () => expect(releaseNotes(["", "  ", "Fix"])).toBe("- Fix"));
+});
+
+describe("preflightProblems", () => {
+  const ok = { branch: "main", clean: true, hasOrigin: true, behind: 0, tagLocal: false, tagRemote: false, ghOk: true };
+  it("returns nothing when all is well", () => expect(preflightProblems(ok, "v1.0.0")).toEqual([]));
+  it("reports every problem", () =>
+    expect(preflightProblems({ branch: "dev", clean: false, hasOrigin: true, behind: 2, tagLocal: true, tagRemote: true, ghOk: false }, "v1.0.0")).toHaveLength(6));
+  it("skips the behind check without origin", () =>
+    expect(preflightProblems({ ...ok, hasOrigin: false, behind: 3 }, "v1.0.0")).toEqual(["no origin remote configured"]));
+  it("flags a remote tag", () => expect(preflightProblems({ ...ok, tagRemote: true }, "v1.0.0")[0]).toContain("v1.0.0"));
 });
