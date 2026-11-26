@@ -8,7 +8,7 @@ import { defineCard } from "../register";
 import { accentColor } from "../styles/tokens";
 import { autoRange, buildPaths, decimate } from "../util/geometry";
 
-type SeriesConfig = string | { entity: string; name?: string; color?: string };
+type SeriesConfig = string | { entity: string; color?: string };
 
 export interface HistoryConfig extends BaseCardConfig {
   title?: string;
@@ -143,6 +143,8 @@ export class HistoryCard extends VanCard<HistoryConfig> {
     super.connectedCallback();
     clearInterval(this.timer);
     this.timer = setInterval(() => void this.load(false), REFRESH_MS);
+    // Re-attached (HA caches view elements): the data is as old as the detach, so refresh now.
+    if (this.requested) void this.load(false);
   }
 
   disconnectedCallback(): void {

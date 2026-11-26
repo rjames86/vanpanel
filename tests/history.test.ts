@@ -65,4 +65,16 @@ describe("history card", () => {
     expect(el.memoMisses).toBe(before);
     expect(h.callWS).toHaveBeenCalledTimes(1);
   });
+  it("refetches right away when re-attached, without waiting for the 5-minute timer", async () => {
+    const h = mockHass({ "sensor.s": "1" });
+    (h.callWS as any).mockResolvedValue({ "sensor.s": [{ s: "1", lu: Date.now() / 1000 - 60 }] });
+    const el = await mount<any>(`${PREFIX}-history`, { type: "x", entities: ["sensor.s"] }, h);
+    await new Promise((r) => setTimeout(r));
+    expect(h.callWS).toHaveBeenCalledTimes(1);
+    el.remove();
+    document.body.appendChild(el);
+    await new Promise((r) => setTimeout(r));
+    expect(h.callWS).toHaveBeenCalledTimes(2);
+    el.remove();
+  });
 });

@@ -21,7 +21,7 @@ describe("geometry", () => {
   it("decimate bounds output and keeps extremes", () => {
     const pts = Array.from({ length: 100_000 }, (_, i) => ({ t: i, v: i === 50_000 ? 999 : i === 70_000 ? -5 : i % 10 }));
     const out = decimate(pts, 0, 100_000, 300);
-    expect(out.length).toBeLessThanOrEqual(600);
+    expect(out.length).toBeLessThanOrEqual(601); // 2 per bucket + the latest point
     expect(Math.max(...out.map((p) => p.v))).toBe(999);
     expect(Math.min(...out.map((p) => p.v))).toBe(-5);
     expect(out.every((p, i) => i === 0 || p.t >= out[i - 1].t)).toBe(true);
@@ -29,5 +29,12 @@ describe("geometry", () => {
   it("autoRange handles 200k points", () => {
     const pts = Array.from({ length: 200_000 }, (_, i) => ({ t: i, v: i }));
     expect(autoRange([pts, pts]).yMax).toBe(200_000);
+  });
+  it("decimate keeps the latest point last", () => {
+    const pts = Array.from({ length: 2000 }, (_, i) => ({ t: i * 1000, v: i === 1999 ? 50 : i % 2 ? 0 : 100 }));
+    const out = decimate(pts, 0, 1999 * 1000, 300);
+    expect(out.length).toBeLessThanOrEqual(601);
+    expect(out[out.length - 1]).toEqual(pts[pts.length - 1]);
+    expect(out.every((p, i) => i === 0 || p.t >= out[i - 1].t)).toBe(true);
   });
 });

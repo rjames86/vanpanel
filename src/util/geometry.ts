@@ -36,7 +36,11 @@ export function autoRange(series: Point[][], yMin?: number, yMax?: number): { yM
   return { yMin: yMin ?? Math.min(0, lo), yMax: yMax ?? niceCeil(hi) };
 }
 
-/** Bucket time-sorted points over [t0, t1] and keep each bucket's min and max, in time order. */
+/**
+ * Bucket time-sorted points over [t0, t1] and keep each bucket's min and max, in time order.
+ * The latest input point is always kept last so the chart ends on the current value
+ * (output is at most 2 x buckets + 1 points).
+ */
 export function decimate(points: Point[], t0: number, t1: number, buckets: number): Point[] {
   if (points.length <= buckets * 2) return points;
   const span = t1 - t0 || 1;
@@ -62,6 +66,8 @@ export function decimate(points: Point[], t0: number, t1: number, buckets: numbe
     }
   }
   flush();
+  const last = points[points.length - 1];
+  if (out[out.length - 1] !== last) out.push(last);
   return out;
 }
 

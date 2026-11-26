@@ -204,7 +204,7 @@ entities:
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `title` | string | none | Bold heading above the chart. |
-| `entities` | list | required | Non-empty list of entity ids or `{ entity, name?, color? }`. `color` is a named accent (`green`, `blue`, `amber`, `red`, `grey`) or any CSS color. Without it series use green, blue, amber, red, grey in order; the first series uses `accent` if set. The unit of the first entity is appended to the y labels. |
+| `entities` | list | required | Non-empty list of entity ids or `{ entity, color? }`. `color` is a named accent (`green`, `blue`, `amber`, `red`, `grey`) or any CSS color. Without it series use green, blue, amber, red, grey in order; the first series uses `accent` if set. The unit of the first entity is appended to the y labels. |
 | `hours` | number | `24` | Time window ending now. |
 | `mode` | string | `area` | `area` (straight segments) or `step` (holds each value until the next). |
 | `accent` | string | green | Color of the first series (see `color`). |
