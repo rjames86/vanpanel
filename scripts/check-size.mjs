@@ -2,7 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 
 const LIMIT = 153600;
 const NETWORK = /(import\(|url\(|fetch\(|src=)\s*['"]?https?:/;
-const file = process.argv[2] ?? "dist/van-ui.js";
+const file = process.argv[2] ?? "dist/vanpanel.js";
 
 const size = statSync(file).size;
 if (size > LIMIT) {

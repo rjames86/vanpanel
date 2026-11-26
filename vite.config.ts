@@ -6,7 +6,7 @@ const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), 
 export default defineConfig({
   define: { __VERSION__: JSON.stringify(pkg.version) },
   build: {
-    lib: { entry: "src/index.ts", formats: ["es"], fileName: () => "van-ui.js" },
+    lib: { entry: "src/index.ts", formats: ["es"], fileName: () => "vanpanel.js" },
     rollupOptions: { external: [] },
   },
   test: { environment: "happy-dom" },

@@ -1,6 +1,6 @@
-# van-ui cards
+# vanpanel cards
 
-van-ui is a private library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards. Every card is shipped in the single `van-ui.js` module and referenced in YAML as `type: custom:van-ui-<card>`.
+vanpanel is a private library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards. Every card is shipped in the single `vanpanel.js` module and referenced in YAML as `type: custom:vanpanel-<card>`.
 
 All cards also accept the shared options `accent` (`green`, `blue`, `amber`, `red`, `grey`, or any CSS color), `style` (token overrides, e.g. `value-size: 32px`), `tap_action`, `hold_action` and `grid_options`.
 
@@ -9,7 +9,7 @@ All cards also accept the shared options `accent` (`green`, `blue`, `amber`, `re
 A single value with its unit, an optional `MAX` sub-line and an optional progress bar.
 
 ```yaml
-type: custom:van-ui-stat
+type: custom:vanpanel-stat
 entity: sensor.battery_current
 name: Current
 icon: mdi:flash
@@ -39,7 +39,7 @@ Default grid size: 6 columns, 2 rows (minimum 2 rows).
 A titled panel of label and value rows (System Info, Solar History style), with a hairline between rows.
 
 ```yaml
-type: custom:van-ui-list
+type: custom:vanpanel-list
 title: System info
 rows:
   - entity: sensor.solar_power
@@ -68,7 +68,7 @@ Default grid size: 12 columns, `max(2, ceil((44 + rows * 40) / 64))` rows.
 A one-row status banner: icon plus `Name: State`, tinted with the state color.
 
 ```yaml
-type: custom:van-ui-banner
+type: custom:vanpanel-banner
 entity: switch.inverter
 name: Inverter
 icon: mdi:flash
@@ -93,7 +93,7 @@ Default grid size: 12 columns, 1 row.
 A circular gauge (battery state-of-charge style): label, severity-colored ring with the value in the center, and a status line below.
 
 ```yaml
-type: custom:van-ui-ring
+type: custom:vanpanel-ring
 entity: sensor.battery_soc
 name: Battery SoC
 severity:
@@ -124,7 +124,7 @@ Default grid size: 6 columns, 3 rows (minimum 3).
 A tank level tile (TANKS panel style): the tile is tinted with the accent, a stronger accent fill rises from the bottom to the level, with the name top-left, a big `NN%`, and the amount bottom-right.
 
 ```yaml
-type: custom:van-ui-tank
+type: custom:vanpanel-tank
 entity: sensor.fresh_water_level
 name: Fresh water
 kind: fresh
@@ -150,7 +150,7 @@ Default grid size: 6 columns, 2 rows.
 A compact switch tile (BLUETTI SWITCHES style): a pill switch on the left and an uppercase label. The tile border takes the accent tint while the entity is on. Buttons, scripts and scenes use the `button` variant: an icon instead of the pill.
 
 ```yaml
-type: custom:van-ui-toggle
+type: custom:vanpanel-toggle
 entity: switch.dc1
 name: DC1
 ```
@@ -171,7 +171,7 @@ Default grid size: 6 columns, 1 row.
 A page banner: a large clock with the date beneath it on the left, and the title (large, light, widely spaced caps) with an optional muted subtitle on the right. It has no entity and ignores taps unless you set `tap_action`. The clock re-renders at each minute boundary.
 
 ```yaml
-type: custom:van-ui-header
+type: custom:vanpanel-header
 title: Sprinter
 subtitle: Home base
 clock: "12"
@@ -192,7 +192,7 @@ Default grid size: 12 columns, 2 rows.
 A time-series chart: bold title, a gradient-filled area for the first entity (lines only for the others), value labels on the right and five time labels underneath. History is fetched when the card first gets `hass`, whenever its config changes, and then every 5 minutes; ordinary state updates never trigger a fetch. If the fetch fails the previous data stays (a warning is logged once); with no data the card shows "No data".
 
 ```yaml
-type: custom:van-ui-history
+type: custom:vanpanel-history
 title: State of Charge
 hours: 24
 entities:
@@ -222,14 +222,14 @@ Default grid size: 12 columns, 4 rows (minimum 3).
 A titled container that lays out other cards in a grid. Library cards are created directly and get a raised surface; any other card type (weather, map, thermostat, ...) is created through Home Assistant's card helpers and, by default, blended into the panel (transparent background, no border or shadow, panel text colors).
 
 ```yaml
-type: custom:van-ui-panel
+type: custom:vanpanel-panel
 title: Bluetti switches
 badge: Linked
 columns: 2
 cards:
-  - type: custom:van-ui-toggle
+  - type: custom:vanpanel-toggle
     entity: switch.bluetti_ac
-  - type: custom:van-ui-toggle
+  - type: custom:vanpanel-toggle
     entity: switch.bluetti_dc
   - type: weather-forecast
     entity: weather.home
@@ -245,7 +245,7 @@ cards:
 | `cards[].panel_span` | number | `1` | Columns the child spans. Removed from the config before it reaches the child. |
 | `blend_children` | boolean | `true` | Blend non-library children into the panel (see above). Library children are never blended. |
 
-Nesting built-in cards: put any standard card config in `cards` (`type: weather-forecast`, `type: map`, `type: thermostat`, ...). Use `type: custom:van-ui-<card>` for library cards. If Home Assistant's card helpers are unavailable, a placeholder showing the card type is rendered; a child whose config is invalid renders a small error message in its slot.
+Nesting built-in cards: put any standard card config in `cards` (`type: weather-forecast`, `type: map`, `type: thermostat`, ...). Use `type: custom:vanpanel-<card>` for library cards. If Home Assistant's card helpers are unavailable, a placeholder showing the card type is rendered; a child whose config is invalid renders a small error message in its slot.
 
 With a numeric `grid_options.rows`, the panel fills its grid cell and the child rows share the height evenly; with `auto` rows (the default) each child keeps its natural height.
 
@@ -256,7 +256,7 @@ The panel has no tap action of its own; taps go to the children. Default grid si
 Sources on top, the battery in the middle and loads at the bottom, joined by elbow connectors. Active connectors are blue and dashed with an animated flow; idle ones are grey and still. Idle node tiles are dimmed. Animation stops under `prefers-reduced-motion`.
 
 ```yaml
-type: custom:van-ui-power-flow
+type: custom:vanpanel-power-flow
 sources:
   - entity: sensor.solar_power
     name: Solar

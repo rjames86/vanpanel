@@ -29,9 +29,9 @@ views:
       # Section 1: header (2 rows) + power flow (6 rows) = 8 rows
       - type: grid
         cards:
-          - type: custom:van-ui-header
+          - type: custom:vanpanel-header
             title: Sprinter
-          - type: custom:van-ui-power-flow
+          - type: custom:vanpanel-power-flow
             sources:
               - entity: sensor.solar_power
                 name: Solar
@@ -53,11 +53,11 @@ views:
       # Section 2: banner (1) + ring and current (3) + tanks (3) = 7 rows
       - type: grid
         cards:
-          - type: custom:van-ui-banner
+          - type: custom:vanpanel-banner
             entity: switch.inverter
             name: Inverter
             icon: mdi:flash
-          - type: custom:van-ui-ring
+          - type: custom:vanpanel-ring
             entity: sensor.battery_soc
             name: Battery SoC
             severity:
@@ -66,7 +66,7 @@ views:
               green: 50
             status: sensor.battery_state
             secondary: sensor.battery_time_remaining
-          - type: custom:van-ui-stat
+          - type: custom:vanpanel-stat
             entity: sensor.battery_current
             name: Current
             icon: mdi:flash
@@ -77,23 +77,23 @@ views:
             accent: blue
             grid_options:
               rows: 3
-          - type: custom:van-ui-panel
+          - type: custom:vanpanel-panel
             title: Tanks
             columns: 3
             grid_options:
               rows: 3
             cards:
-              - type: custom:van-ui-tank
+              - type: custom:vanpanel-tank
                 entity: sensor.fresh_water_level
                 name: Fresh
                 kind: fresh
                 capacity: 32
-              - type: custom:van-ui-tank
+              - type: custom:vanpanel-tank
                 entity: sensor.grey_water_level
                 name: Grey
                 kind: grey
                 capacity: 64
-              - type: custom:van-ui-tank
+              - type: custom:vanpanel-tank
                 entity: sensor.black_water_level
                 name: Black
                 kind: black
@@ -102,21 +102,21 @@ views:
       # Section 3: two history charts (3 + 3) + list (2) = 8 rows
       - type: grid
         cards:
-          - type: custom:van-ui-history
+          - type: custom:vanpanel-history
             title: State of Charge
             entities:
               - sensor.battery_soc
             y_max: 100
             grid_options:
               rows: 3
-          - type: custom:van-ui-history
+          - type: custom:vanpanel-history
             title: DC Consumption
             entities:
               - sensor.dc_load_power
             mode: step
             grid_options:
               rows: 3
-          - type: custom:van-ui-list
+          - type: custom:vanpanel-list
             title: Battery and solar
             rows:
               - entity: sensor.battery_voltage

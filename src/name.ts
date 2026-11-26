@@ -1,1 +1,1 @@
-export const PREFIX = "van-ui";
+export const PREFIX = "vanpanel";

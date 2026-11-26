@@ -1,6 +1,6 @@
-# van-ui
+# vanpanel
 
-A private library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards on a 1280 x 632 wall panel. Ten cards ship in one ES module (`van-ui.js`, at most 150 KB, no runtime network loads, `lit` as the only dependency) and are configured in YAML only.
+A private library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards on a 1280 x 632 wall panel. Ten cards ship in one ES module (`vanpanel.js`, at most 150 KB, no runtime network loads, `lit` as the only dependency) and are configured in YAML only.
 
 ## Cards
 
@@ -17,31 +17,46 @@ A private library of dark-themed custom Lovelace cards for Home Assistant, built
 | `history` | Time-series chart |
 | `banner` | One-row status banner |
 
-Options for every card are in [docs/cards.md](docs/cards.md). Use a card as `type: custom:van-ui-<card>`.
+Options for every card are in [docs/cards.md](docs/cards.md). Use a card as `type: custom:vanpanel-<card>`.
 
 Example dashboards (HA sections-view YAML) are in [examples/](examples/): `energy.yaml`, `control-center.yaml` and `dev-van.yaml`. The first two use placeholder entity IDs listed in a comment at the top; replace them with your own.
 
 ## Install
 
-`npm run deploy` builds the bundle, copies it to Home Assistant over SSH and registers it as a dashboard resource. It needs Node 22 or newer (for the global `WebSocket`), the **Terminal & SSH** app running on Home Assistant, and three environment variables:
+On each van (Home Assistant with the Marketplace available):
 
-| Variable | Meaning |
-| --- | --- |
-| `HA_URL` | Home Assistant base URL, e.g. `http://homeassistant.local:8123` |
-| `HA_TOKEN` | A long-lived access token (kept in the environment only, never written to a file) |
-| `HA_SSH` | SSH target for the Terminal & SSH app, e.g. `root@homeassistant.local` |
-| `HA_SSH_PORT` | Optional SSH port (default `22`) |
+1. Settings, Marketplace, menu (three dots), **Add from link**.
+2. Paste the repository URL: `https://github.com/rjames86/vanpanel`, choose the type **Plugin** (dashboard), and confirm.
+3. Download the latest release. The Marketplace copies `vanpanel.js` onto the van (it keeps working offline) and registers the dashboard resource itself.
+4. Hard-refresh the dashboard, then paste an example from `examples/` into a dashboard's raw configuration editor.
+
+## Releasing
 
 ```sh
-npm install
-HA_URL=... HA_TOKEN=... HA_SSH=... npm run deploy
+npm run release -- patch      # or minor / major; add --yes to skip the confirmation
 ```
 
-The bundle lands in `/homeassistant/www/van-ui/` (or `/config/www/van-ui/` when that is the config directory name) and is served as `/local/van-ui/van-ui.js?v=<version>+<git short sha>` (plus `.dirty<unix time>` when the working tree has uncommitted changes), registered as a resource of type `module`. Then paste an example from `examples/` into a dashboard's raw configuration editor.
+Run it from a clean `main` with an `origin` remote and `gh` signed in. It runs the tests, typecheck and build, bumps `package.json`, commits `Release vX.Y.Z`, tags, pushes, and creates a GitHub release with `dist/vanpanel.js` attached (notes come from the commit subjects since the previous tag). Each van then shows the update in its own Settings.
 
-## Update
+## Updating all vans
 
-Change the code, bump `version` in `package.json` if you like, and run `npm run deploy` again. The resource URL carries the version and git short sha, so the deploy updates the registered resource and browsers fetch the new file. Reload the dashboard (the wall panel's browser too) to pick it up.
+`npm run fleet` calls Home Assistant's `update.install` on the vanpanel update entity of every reachable van, over Tailscale, and prints one line per van (updated, up to date, offline or error). It needs Node 22 or newer (global `WebSocket`) and the 1Password CLI (`op`), signed in.
+
+```sh
+npm run fleet -- --check            # report installed vs latest, change nothing
+npm run fleet                       # update every van that has an update
+npm run fleet -- sprinter ducato    # only these vans
+```
+
+Vans are listed in the van repo (`VANPANEL_VAN_REPO`, default `../homeassistant-van`) as `vans/<slug>/van.yaml`; the `_template` folder is skipped. Add a block to each:
+
+```yaml
+vanpanel:
+  ha_url: https://sprinter.tail1234.ts.net:8123
+  token_ref: op://Vans/sprinter/vanpanel-token   # 1Password reference to a long-lived access token
+```
+
+Tokens are read with `op read` at run time and never stored or printed. Vans that cannot be reached are reported as offline and skipped; the exit code is 1 only if a van reports an error (for example vanpanel not installed).
 
 ## Develop
 
@@ -64,4 +79,4 @@ npm run check:fit    # Playwright: previews fit 1280 x 632 with at most 8 rows p
 
 ## Renaming the product
 
-The name prefix lives in one place: `PREFIX` in `src/name.ts`. Change it and every tag (`<prefix>-<card>`), YAML type (`custom:<prefix>-<card>`) and CSS override variable (`--<prefix>-<token>`) follows. The remaining spots to update by hand are the build and deploy names: the output file name in `vite.config.ts` and `scripts/`, the `name` in `package.json`, the install path `/local/van-ui/` in the deploy script, and the `custom:van-ui-` types in `docs/` and `examples/`.
+The name prefix lives in one place: `PREFIX` in `src/name.ts`. Change it and every tag (`<prefix>-<card>`), YAML type (`custom:<prefix>-<card>`) and CSS override variable (`--<prefix>-<token>`) follows. The remaining spots to update by hand are the output file name in `vite.config.ts`, `scripts/` and `hacs.json`, the `name` in `package.json`, and the `custom:vanpanel-` types in `docs/` and `examples/`.

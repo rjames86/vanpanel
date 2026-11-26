@@ -27,34 +27,34 @@ views:
       # Section 1: header (2 rows) + DC outputs panel (5 rows) = 7 rows
       - type: grid
         cards:
-          - type: custom:van-ui-header
+          - type: custom:vanpanel-header
             title: Sprinter
-          - type: custom:van-ui-panel
+          - type: custom:vanpanel-panel
             title: DC outputs
             badge: sensor.dc_load_power
             columns: 2
             grid_options:
               rows: 5
             cards:
-              - type: custom:van-ui-toggle
+              - type: custom:vanpanel-toggle
                 entity: switch.dc1
                 name: DC1
-              - type: custom:van-ui-toggle
+              - type: custom:vanpanel-toggle
                 entity: switch.dc2
                 name: DC2
-              - type: custom:van-ui-toggle
+              - type: custom:vanpanel-toggle
                 entity: switch.dc3
                 name: DC3
-              - type: custom:van-ui-toggle
+              - type: custom:vanpanel-toggle
                 entity: switch.dc4
                 name: DC4
-              - type: custom:van-ui-toggle
+              - type: custom:vanpanel-toggle
                 entity: switch.dc5
                 name: DC5
-              - type: custom:van-ui-toggle
+              - type: custom:vanpanel-toggle
                 entity: switch.dc6
                 name: DC6
-              - type: custom:van-ui-toggle
+              - type: custom:vanpanel-toggle
                 entity: button.wake
                 name: Wake
                 icon: mdi:power
@@ -63,7 +63,7 @@ views:
       # Section 2: list (3) + two lines of stats (2 + 2) + banner (1) = 8 rows
       - type: grid
         cards:
-          - type: custom:van-ui-list
+          - type: custom:vanpanel-list
             title: System info
             rows:
               - entity: sensor.boot_count
@@ -72,7 +72,7 @@ views:
                 name: System temperature
               - entity: sensor.battery_health
                 name: State of health
-          - type: custom:van-ui-stat
+          - type: custom:vanpanel-stat
             entity: sensor.battery_current
             name: Current
             icon: mdi:flash
@@ -81,25 +81,25 @@ views:
             max: 50
             bar: true
             accent: blue
-          - type: custom:van-ui-stat
+          - type: custom:vanpanel-stat
             entity: sensor.battery_voltage
             name: Voltage
             icon: mdi:flash
             unit: VOLTS
             decimals: 1
             accent: amber
-          - type: custom:van-ui-stat
+          - type: custom:vanpanel-stat
             entity: sensor.solar_power
             name: Solar
             icon: mdi:solar-panel
             max: 600
             bar: true
             accent: amber
-          - type: custom:van-ui-stat
+          - type: custom:vanpanel-stat
             entity: sensor.dc_load_power
             name: DC load
             icon: mdi:current-dc
-          - type: custom:van-ui-banner
+          - type: custom:vanpanel-banner
             entity: switch.inverter
             name: Inverter
             icon: mdi:flash
@@ -107,12 +107,12 @@ views:
       # Section 3: two history charts (4 + 4) = 8 rows
       - type: grid
         cards:
-          - type: custom:van-ui-history
+          - type: custom:vanpanel-history
             title: Solar Power History
             entities:
               - entity: sensor.solar_power
                 color: green
-          - type: custom:van-ui-history
+          - type: custom:vanpanel-history
             title: Solar Voltage History
             entities:
               - sensor.solar_voltage
