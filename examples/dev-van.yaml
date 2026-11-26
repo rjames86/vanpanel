@@ -22,8 +22,13 @@ views:
             grid_options:
               rows: 6
             cards:
-              - type: thermostat
+              - type: tile
                 entity: climate.van_roamiq_thermostat
+                name: Thermostat
+                features:
+                  - type: target-temperature
+                  - type: climate-hvac-modes
+                    style: icons
                 panel_span: 2
               - type: custom:vanpanel-stat
                 entity: sensor.van_roamiq_temperature
@@ -36,7 +41,7 @@ views:
                 icon: mdi:water-percent
                 accent: blue
 
-      # Section 2: screen banner (1) + relays panel (4) + screen buttons panel (3) = 8 rows
+      # Section 2: screen banner (1) + relays panel (3) + screen buttons panel (4) = 8 rows
       - type: grid
         cards:
           - type: custom:vanpanel-banner
@@ -47,7 +52,7 @@ views:
             title: Relays and outputs
             columns: 2
             grid_options:
-              rows: 4
+              rows: 3
             cards:
               - type: custom:vanpanel-toggle
                 entity: switch.van_roamiq_relay_1
@@ -70,7 +75,7 @@ views:
             title: Screen
             columns: 1
             grid_options:
-              rows: 3
+              rows: 4
             cards:
               - type: custom:vanpanel-toggle
                 entity: button.van_roamiq_wake_screen

@@ -59,11 +59,17 @@ export class PanelCard extends VanCard<PanelConfig> {
         height: 100%;
         display: flex;
         flex-direction: column;
+        overflow: hidden;
       }
+      /* Rows shrink to fit the panel instead of spilling out of it; oversized children are clipped. */
       :host([fixed-rows]) .grid {
         flex: 1;
         min-height: 0;
-        grid-auto-rows: 1fr;
+        grid-auto-rows: minmax(0, 1fr);
+      }
+      :host([fixed-rows]) .grid > * {
+        min-height: 0;
+        overflow: hidden;
       }
       .head {
         display: flex;

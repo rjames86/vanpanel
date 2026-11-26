@@ -25,7 +25,7 @@ export class ToggleCard extends VanCard<ToggleConfig> {
       }
       .tile {
         height: 100%;
-        min-height: 44px;
+        min-height: 36px;
         box-sizing: border-box;
         display: flex;
         align-items: center;
