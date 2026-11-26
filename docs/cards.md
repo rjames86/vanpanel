@@ -253,7 +253,7 @@ The panel has no tap action of its own; taps go to the children. Default grid si
 
 ## power-flow
 
-Sources on top, the battery in the middle and loads at the bottom, joined by elbow connectors. Active connectors are blue and dashed with an animated flow; idle ones are grey and still. Idle node tiles are dimmed. Animation stops under `prefers-reduced-motion`.
+Sources on top, the battery in the middle and loads at the bottom, joined by elbow connectors. Active connectors are blue and dashed with an animated flow; idle ones are grey and still. Idle node tiles are dimmed. The flow moves in small steps (four per 1.6 s cycle) rather than smoothly, pauses while the page is hidden or the card is scrolled off-screen, and stops under `prefers-reduced-motion`. Set `animate: false` to keep the dashes static.
 
 ```yaml
 type: custom:vanpanel-power-flow
@@ -285,6 +285,7 @@ loads:
 | `battery.invert` | boolean | `false` | Flip the battery sign convention. |
 | `loads` | list | required | 1 to 3 nodes, same fields as sources. |
 | `idle_threshold` | number | `5` | Watts below which (absolute value) a flow is idle. |
+| `animate` | boolean | `true` | `false` turns the flow animation off; active connectors stay blue and dashed. |
 
 Sign conventions: a source with a positive value is producing (flows toward the battery); a load with a positive value is consuming (flows from the battery to the load); a battery with a positive value is charging, negative is discharging. A negative source or load animates the opposite way. Set `invert: true` on a node whose sensor uses the opposite sign. Tiles always show the absolute value; the direction is conveyed by the connector (and the Charging / Discharging / Idle label on the battery).
 

@@ -18,6 +18,8 @@ export interface PowerFlowConfig extends BaseCardConfig {
   battery: { entity: string; soc?: string; name?: string; icon?: string; invert?: boolean };
   loads: FlowNode[];
   idle_threshold?: number;
+  /** false keeps the dashes static (default true) */
+  animate?: boolean;
 }
 
 const BUS_HEIGHT = 40;
@@ -108,10 +110,17 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
       .flow.reverse {
         stroke: var(--vu-blue);
         stroke-dasharray: 4 4;
-        animation: vu-flow 0.6s linear infinite;
       }
-      .flow.reverse {
+      /* Stepped, not smooth: four repaints per 1.6 s dash cycle keeps an always-on panel cool. */
+      .flow.animated {
+        animation: vu-flow 1.6s steps(4) infinite;
+      }
+      .flow.animated.reverse {
         animation-direction: reverse;
+      }
+      /* Page hidden or card off-screen. */
+      :host([paused]) .flow.animated {
+        animation-play-state: paused;
       }
       @keyframes vu-flow {
         to {
@@ -119,8 +128,7 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .flow.forward,
-        .flow.reverse {
+        .flow.animated {
           animation: none;
         }
       }
@@ -136,6 +144,46 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
       }
       if (list.some((n) => !n?.entity)) throw new Error(`each of ${key} needs an entity`);
     }
+    if (config.animate !== undefined && typeof config.animate !== "boolean") {
+      throw new Error("animate must be true or false");
+    }
+  }
+
+  private pageHidden = false;
+  private offscreen = false;
+  private observer?: IntersectionObserver;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    document.addEventListener("visibilitychange", this.onVisibility);
+    this.pageHidden = document.visibilityState === "hidden";
+    this.offscreen = false;
+    if (typeof IntersectionObserver !== "undefined") {
+      this.observer = new IntersectionObserver((entries) => {
+        const last = entries[entries.length - 1];
+        if (!last) return;
+        this.offscreen = !last.isIntersecting;
+        this.syncPaused();
+      });
+      this.observer.observe(this);
+    }
+    this.syncPaused();
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    document.removeEventListener("visibilitychange", this.onVisibility);
+    this.observer?.disconnect();
+    this.observer = undefined;
+  }
+
+  private onVisibility = (): void => {
+    this.pageHidden = document.visibilityState === "hidden";
+    this.syncPaused();
+  };
+
+  private syncPaused(): void {
+    this.toggleAttribute("paused", this.pageHidden || this.offscreen);
   }
 
   protected watchedEntities(): string[] {
@@ -168,7 +216,8 @@ export class PowerFlowCard extends VanCard<PowerFlowConfig> {
     const paths = dirs.map((dir, i) => {
       const x = ((i + 0.5) / n) * 100;
       const d = prefix === "source" ? `M${x} 0V${MID}H50V${BUS_HEIGHT}` : `M50 0V${MID}H${x}V${BUS_HEIGHT}`;
-      return svg`<path class="flow ${dir}" data-node="${prefix}-${i}" d=${d}></path>`;
+      const animated = dir !== "idle" && this.config.animate !== false ? " animated" : "";
+      return svg`<path class="flow ${dir}${animated}" data-node="${prefix}-${i}" d=${d}></path>`;
     });
     return html`<svg class="connectors" viewBox="0 0 100 ${BUS_HEIGHT}" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>`;
   }
