@@ -24,12 +24,45 @@ export function niceCeil(x: number): number {
 }
 
 export function autoRange(series: Point[][], yMin?: number, yMax?: number): { yMin: number; yMax: number } {
-  const values = series.flat().map((p) => p.v);
-  if (values.length === 0) return { yMin: yMin ?? 0, yMax: yMax ?? 1 };
-  return {
-    yMin: yMin ?? Math.min(0, ...values),
-    yMax: yMax ?? niceCeil(Math.max(...values)),
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const pts of series) {
+    for (const p of pts) {
+      if (p.v < lo) lo = p.v;
+      if (p.v > hi) hi = p.v;
+    }
+  }
+  if (lo === Infinity) return { yMin: yMin ?? 0, yMax: yMax ?? 1 };
+  return { yMin: yMin ?? Math.min(0, lo), yMax: yMax ?? niceCeil(hi) };
+}
+
+/** Bucket time-sorted points over [t0, t1] and keep each bucket's min and max, in time order. */
+export function decimate(points: Point[], t0: number, t1: number, buckets: number): Point[] {
+  if (points.length <= buckets * 2) return points;
+  const span = t1 - t0 || 1;
+  const out: Point[] = [];
+  let cur = -1;
+  let min!: Point;
+  let max!: Point;
+  const flush = () => {
+    if (cur < 0) return;
+    if (min === max) out.push(min);
+    else if (min.t <= max.t) out.push(min, max);
+    else out.push(max, min);
   };
+  for (const p of points) {
+    const b = Math.min(buckets - 1, Math.max(0, Math.floor(((p.t - t0) / span) * buckets)));
+    if (b !== cur) {
+      flush();
+      cur = b;
+      min = max = p;
+    } else {
+      if (p.v < min.v) min = p;
+      if (p.v > max.v) max = p;
+    }
+  }
+  flush();
+  return out;
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;

@@ -6,7 +6,7 @@ import type { BaseCardConfig } from "../ha/types";
 import { PREFIX } from "../name";
 import { defineCard } from "../register";
 import { accentColor } from "../styles/tokens";
-import { autoRange, buildPaths } from "../util/geometry";
+import { autoRange, buildPaths, decimate } from "../util/geometry";
 
 type SeriesConfig = string | { entity: string; name?: string; color?: string };
 
@@ -22,6 +22,7 @@ export interface HistoryConfig extends BaseCardConfig {
 const REFRESH_MS = 5 * 60_000;
 const BOX = { w: 300, h: 100 };
 const TICKS = 5;
+const BUCKETS = 300;
 const SEQUENCE = ["green", "blue", "amber", "red", "grey"];
 
 let nextId = 0;
@@ -155,7 +156,15 @@ export class HistoryCard extends VanCard<HistoryConfig> {
     this.inflight = true;
     const gen = ++this.generation;
     try {
-      const data = await fetchHistory(this.hass, this.config.entities.map(entityOf), this.config.hours ?? 24);
+      const now = Date.now();
+      const t0 = now - (this.config.hours ?? 24) * 3600e3;
+      const raw = await fetchHistory(this.hass, this.config.entities.map(entityOf), this.config.hours ?? 24, now);
+      const data: Record<string, Point[]> = {};
+      for (const [id, pts] of Object.entries(raw)) {
+        const pre = pts.filter((p) => p.t < t0).pop();
+        const inner = decimate(pts.filter((p) => p.t >= t0), t0, now, BUCKETS);
+        data[id] = pre ? [pre, ...inner] : inner;
+      }
       if (gen === this.generation) this.data = data;
     } catch (err) {
       if (!this.warned) {
@@ -194,25 +203,43 @@ export class HistoryCard extends VanCard<HistoryConfig> {
     return String(Number(n.toFixed(2)));
   }
 
-  protected render() {
+  /** Counts memo recomputations (exposed for tests). */
+  memoMisses = 0;
+  private memo?: {
+    key: unknown[];
+    value: { shapes: unknown[]; xLabels: string[]; range: { yMin: number; yMax: number }; hasData: boolean; gradId: string };
+  };
+
+  /** Series for the window: carry the pre-window value in at t0 and extend the last value to t1. */
+  private windowed(points: Point[], t0: number, t1: number): Point[] {
+    let pre: Point | undefined;
+    const inWin: Point[] = [];
+    for (const p of points) {
+      if (p.t < t0) pre = p;
+      else if (p.t <= t1) inWin.push(p);
+    }
+    if (inWin.length === 0 && !pre) return [];
+    if (pre && (inWin.length === 0 || inWin[0].t > t0)) inWin.unshift({ t: t0, v: pre.v });
+    const last = inWin[inWin.length - 1];
+    if (last.t < t1) inWin.push({ t: t1, v: last.v });
+    return inWin;
+  }
+
+  private computed() {
     const cfg = this.config;
-    const ids = cfg.entities.map(entityOf);
     const now = Date.now();
+    const key = [this.data, cfg, this.hass?.locale.time_format, this.hass?.locale.language, Math.floor(now / 60_000)];
+    if (this.memo && this.memo.key.every((k, i) => k === key[i])) return this.memo.value;
+    this.memoMisses++;
     const t1 = now;
     const t0 = now - (cfg.hours ?? 24) * 3600e3;
-    const series = ids.map((id) => (this.data[id] ?? []).filter((p) => p.t >= t0 && p.t <= t1));
+    const series = cfg.entities.map((e) => this.windowed(this.data[entityOf(e)] ?? [], t0, t1));
     const hasData = series.some((s) => s.length > 0);
     const range = autoRange(series, cfg.y_min, cfg.y_max);
     const mode = cfg.mode ?? "area";
-    const unit = this.read(ids[0]).unit;
     const h12 = this.hour12();
-    const yLabels = Array.from({ length: TICKS }, (_, i) => {
-      const v = range.yMax - ((range.yMax - range.yMin) * i) / (TICKS - 1);
-      return `${this.fmt(v)}${unit ? ` ${unit}` : ""}`;
-    });
     const xLabels = Array.from({ length: TICKS }, (_, i) => this.timeLabel(t0 + ((t1 - t0) * i) / (TICKS - 1), h12));
     const gradId = `${this.uid}-g`;
-
     const shapes = series.map((points, i) => {
       const { line, area } = buildPaths(points, BOX, { t0, t1, yMin: range.yMin, yMax: range.yMax }, mode);
       if (!line) return nothing;
@@ -221,6 +248,20 @@ export class HistoryCard extends VanCard<HistoryConfig> {
         ? svg`<path class="area" d=${area} fill="url(#${gradId})"></path>
             <path class="line" d=${line} style="stroke:${color}"></path>`
         : svg`<path class="line" d=${line} style="stroke:${color}"></path>`;
+    });
+    const value = { shapes, xLabels, range, hasData, gradId };
+    this.memo = { key, value };
+    return value;
+  }
+
+  protected render() {
+    const cfg = this.config;
+    const ids = cfg.entities.map(entityOf);
+    const unit = this.read(ids[0]).unit;
+    const { shapes, xLabels, range, hasData, gradId } = this.computed();
+    const yLabels = Array.from({ length: TICKS }, (_, i) => {
+      const v = range.yMax - ((range.yMax - range.yMin) * i) / (TICKS - 1);
+      return `${this.fmt(v)}${unit ? ` ${unit}` : ""}`;
     });
 
     return this.renderTile(html`

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoRange, buildPaths, niceCeil, ringDash } from "../src/util/geometry";
+import { autoRange, buildPaths, decimate, niceCeil, ringDash } from "../src/util/geometry";
 
 describe("geometry", () => {
   it("ringDash still works", () => expect(ringDash(50, 0, 100, 100)).toEqual({ dash: 50, gap: 50 }));
@@ -18,4 +18,16 @@ describe("geometry", () => {
     expect(buildPaths([{ t: 0, v: 0 }, { t: 10, v: 10 }], { w: 100, h: 50 }, { t0: 0, t1: 10, yMin: 0, yMax: 10 }, "step").line).toBe("M0,50H100V0"));
   it("empty", () =>
     expect(buildPaths([], { w: 1, h: 1 }, { t0: 0, t1: 1, yMin: 0, yMax: 1 }, "area")).toEqual({ line: "", area: "" }));
+  it("decimate bounds output and keeps extremes", () => {
+    const pts = Array.from({ length: 100_000 }, (_, i) => ({ t: i, v: i === 50_000 ? 999 : i === 70_000 ? -5 : i % 10 }));
+    const out = decimate(pts, 0, 100_000, 300);
+    expect(out.length).toBeLessThanOrEqual(600);
+    expect(Math.max(...out.map((p) => p.v))).toBe(999);
+    expect(Math.min(...out.map((p) => p.v))).toBe(-5);
+    expect(out.every((p, i) => i === 0 || p.t >= out[i - 1].t)).toBe(true);
+  });
+  it("autoRange handles 200k points", () => {
+    const pts = Array.from({ length: 200_000 }, (_, i) => ({ t: i, v: i }));
+    expect(autoRange([pts, pts]).yMax).toBe(200_000);
+  });
 });

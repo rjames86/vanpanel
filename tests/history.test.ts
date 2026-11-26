@@ -42,4 +42,27 @@ describe("history card", () => {
     expect(h.callWS).toHaveBeenCalledTimes(2);
     expect(() => el.setConfig({ type: "x", entities: [] })).toThrow();
   });
+  it("extends a stale last value to now (path reaches full width)", async () => {
+    const h = mockHass({});
+    (h.callWS as any).mockResolvedValue({ "sensor.s": [{ s: "4", lu: Date.now() / 1000 - 7200 }] });
+    const el = await mount<any>(`${PREFIX}-history`, { type: "x", entities: ["sensor.s"] }, h);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    const d = el.shadowRoot!.querySelector("path.line")!.getAttribute("d")!;
+    expect(d).toMatch(/L300,/);
+  });
+  it("does not recompute paths on repeated hass updates", async () => {
+    const h = mockHass({ "sensor.s": "1" });
+    (h.callWS as any).mockResolvedValue({ "sensor.s": [{ s: "1", lu: Date.now() / 1000 - 60 }] });
+    const el = await mount<any>(`${PREFIX}-history`, { type: "x", entities: ["sensor.s"] }, h);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    const before = el.memoMisses;
+    for (let i = 0; i < 10; i++) {
+      el.hass = { ...h, states: { ...h.states, "sensor.s": { ...h.states["sensor.s"], state: String(i) } } };
+      await el.updateComplete;
+    }
+    expect(el.memoMisses).toBe(before);
+    expect(h.callWS).toHaveBeenCalledTimes(1);
+  });
 });
