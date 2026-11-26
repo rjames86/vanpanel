@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "scripts": {
     "test": "vitest run",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-size.mjs",
+    "check:size": "node scripts/check-size.mjs",
     "dev": "vite dev/",
     "typecheck": "tsc --noEmit"
   },
