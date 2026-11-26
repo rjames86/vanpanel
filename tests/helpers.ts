@@ -26,3 +26,19 @@ export function mockHass(
     ...overrides,
   };
 }
+
+export async function mount<T extends HTMLElement>(tag: string, config: object, hass: HomeAssistant): Promise<T> {
+  const el = document.createElement(tag) as any;
+  el.setConfig(config);
+  el.hass = hass;
+  document.body.appendChild(el);
+  await el.updateComplete;
+  return el as T;
+}
+
+export async function tap(target: Element, holdMs = 0): Promise<void> {
+  target.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  if (holdMs > 0) vi.advanceTimersByTime(holdMs);
+  target.dispatchEvent(new Event("pointerup", { bubbles: true }));
+  await Promise.resolve();
+}

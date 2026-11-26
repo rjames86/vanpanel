@@ -1,0 +1,87 @@
+import { html } from "lit";
+import { describe, expect, it, vi } from "vitest";
+import { VanCard } from "../src/base/van-card";
+import { defineCard } from "../src/register";
+import type { BaseCardConfig } from "../src/ha/types";
+import { mockHass, mount, tap } from "./helpers";
+
+class TestCard extends VanCard<BaseCardConfig> {
+  renders = 0;
+  protected validate(c: BaseCardConfig) {
+    if (!c.entity) throw new Error("entity is required");
+  }
+  protected render() {
+    this.renders++;
+    return this.renderTile(html`${this.read(this.config.entity).value}`);
+  }
+}
+customElements.define("vu-test-card", TestCard);
+
+const bump = (el: any, id: string, state: string) => {
+  el.hass = { ...el.hass, states: { ...el.hass.states, [id]: { ...el.hass.states[id], state } } };
+};
+
+describe("VanCard", () => {
+  it("setConfig throws readable error", () => {
+    const el = document.createElement("vu-test-card") as any;
+    expect(() => el.setConfig({ type: "x" })).toThrow("entity is required");
+  });
+
+  it("re-renders only when a watched entity changes", async () => {
+    const el = await mount<any>("vu-test-card", { type: "custom:vu-test-card", entity: "sensor.a" }, mockHass({ "sensor.a": "1", "sensor.b": "1" }));
+    const n = el.renders;
+    bump(el, "sensor.b", "2");
+    await el.updateComplete;
+    expect(el.renders).toBe(n);
+    bump(el, "sensor.a", "5");
+    await el.updateComplete;
+    expect(el.renders).toBe(n + 1);
+  });
+
+  it("tap runs default action; hold (>=500 ms) runs more-info", async () => {
+    vi.useFakeTimers();
+    try {
+      const h = mockHass({ "switch.a": "on" });
+      const el = await mount<any>("vu-test-card", { type: "x", entity: "switch.a" }, h);
+      const tile = el.shadowRoot!.querySelector(".tile")!;
+      await tap(tile);
+      expect(h.callService).toHaveBeenCalledWith("homeassistant", "toggle", { entity_id: "switch.a" });
+      const info = vi.fn();
+      el.addEventListener("hass-more-info", info);
+      await tap(tile, 600);
+      expect(info).toHaveBeenCalledTimes(1);
+      expect(h.callService).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("style overrides set token variables; bad keys rejected", async () => {
+    const el = await mount<any>("vu-test-card", { type: "x", entity: "switch.a", style: { "value-size": "32px" } }, mockHass({ "switch.a": "on" }));
+    expect(el.style.getPropertyValue("--vu-value-size")).toBe("32px");
+    expect(() => el.setConfig({ type: "x", entity: "switch.a", style: { "x;color:red": "1" } })).toThrow(/token names/);
+  });
+
+  it("accent is written, foreign host variables survive, removed style keys are cleared", async () => {
+    const el = await mount<any>("vu-test-card", { type: "x", entity: "switch.a", accent: "blue", style: { "value-size": "32px" } }, mockHass({ "switch.a": "on" }));
+    expect(el.style.getPropertyValue("--vu-accent")).toBe("var(--vu-blue)");
+    el.style.setProperty("--panel-var", "1");
+    el.setConfig({ type: "x", entity: "switch.a" });
+    await el.updateComplete;
+    expect(el.style.getPropertyValue("--vu-value-size")).toBe("");
+    expect(el.style.getPropertyValue("--panel-var")).toBe("1");
+    expect(el.style.getPropertyValue("--vu-accent")).toBe("var(--vu-green)");
+  });
+
+  it("defineCard registers once and lists in customCards", () => {
+    defineCard("vu-reg-test", class extends HTMLElement {}, { name: "T", description: "d" });
+    defineCard("vu-reg-test", class extends HTMLElement {}, { name: "T", description: "d" });
+    expect((window as any).customCards.filter((c: any) => c.type === "vu-reg-test")).toHaveLength(1);
+  });
+
+  it("getGridOptions returns static defaults and getCardSize falls back to 2", () => {
+    const el = document.createElement("vu-test-card") as any;
+    expect(el.getGridOptions()).toEqual({ columns: 6, rows: 2 });
+    expect(el.getCardSize()).toBe(2);
+  });
+});
