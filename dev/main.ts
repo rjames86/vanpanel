@@ -2,13 +2,15 @@
  * Mock preview page: renders the library cards in an HA-like sections view inside the wall
  * panel's 1280 x 632 viewport, driven by a simulated scenario.
  *
- * URL parameters: `page` (energy | control | stress), `start` (simulated start time, "HH:MM", default
+ * URL parameters: `page` (energy | control | stress), `theme` (colour preset: green | copper | ocean;
+ * sets the mock input_select.vanpanel_theme helper), `start` (simulated start time, "HH:MM", default
  * 07:20), `freeze` (stop the clock at the start time), `bare` (hide the toolbar; used by
  * scripts/check-fit.mjs).
  */
 import "./ha-icon";
 import "../src/index";
 import type { HomeAssistant } from "../src/ha/types";
+import { DEFAULT_PRESET, DEFAULT_THEME_ENTITY, PRESET_NAMES, PRESETS, presetName } from "../src/styles/presets";
 import { createMockHass } from "./mock-hass";
 import { PAGES, renderPage } from "./pages";
 import { createScenario, installSimClock, SCENARIO_NAME, todayAt } from "./scenario";
@@ -21,6 +23,22 @@ const start = todayAt(params.get("start") ?? "07:20");
 const simNow = installSimClock(start, frozen);
 const scenario = createScenario(start);
 const mock = createMockHass(scenario.initial, { history: scenario.history });
+
+// The theme helper, as Home Assistant would expose a Dropdown helper with the preset display names.
+const themeOptions = PRESET_NAMES.map((n) => PRESETS[n].label);
+const setTheme = (name: string): void =>
+  mock.setState(DEFAULT_THEME_ENTITY, PRESETS[presetName(name) ?? DEFAULT_PRESET].label, { options: themeOptions });
+setTheme(params.get("theme") ?? DEFAULT_PRESET);
+
+const themeSelect = document.getElementById("theme") as HTMLSelectElement;
+for (const name of PRESET_NAMES) themeSelect.add(new Option(PRESETS[name].label, name));
+themeSelect.value = presetName(params.get("theme") ?? undefined) ?? DEFAULT_PRESET;
+themeSelect.addEventListener("change", () => {
+  const url = new URL(location.href);
+  url.searchParams.set("theme", themeSelect.value);
+  history.replaceState(null, "", url);
+  setTheme(themeSelect.value);
+});
 
 const select = document.getElementById("page") as HTMLSelectElement;
 const view = document.getElementById("view")!;

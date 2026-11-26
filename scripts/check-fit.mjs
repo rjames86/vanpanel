@@ -2,7 +2,8 @@
 // Chromium at the wall panel's 1280 x 632 viewport, and fails if the view would scroll, a
 // section exceeds 8 grid rows, or any card's content spills out of its grid cell. Saves a
 // screenshot per page to screenshots/preview/<YYYY-MM-DD>/<page>.png (same-day files are
-// overwritten). Usage: node scripts/check-fit.mjs [page ...]
+// overwritten). The energy page is also shot in the copper and ocean colour presets
+// (energy-copper.png, energy-ocean.png). Usage: node scripts/check-fit.mjs [page ...]
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -12,6 +13,8 @@ const VIEWPORT = { width: 1280, height: 632 };
 const HA_BAR = 56;
 const MAX_SECTION = 8 * 56 + 7 * 8;
 const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ["energy", "control", "stress"];
+const THEMED = { energy: ["copper", "ocean"] };
+const RUNS = PAGES.flatMap((page) => [{ page }, ...(THEMED[page] ?? []).map((theme) => ({ page, theme }))]);
 const SETTLE_MS = 1500;
 
 const d = new Date();
@@ -78,25 +81,27 @@ const browser = await chromium.launch();
 let failed = false;
 
 try {
-  for (const name of PAGES) {
+  for (const run of RUNS) {
+    const name = run.page;
+    const label = run.theme ? `${name}-${run.theme}` : name;
     const page = await browser.newPage({ viewport: VIEWPORT });
     const errors = [];
     page.on("pageerror", (e) => errors.push(`page error: ${e.message}`));
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(`console error: ${m.text()}`);
     });
-    await page.goto(`${base}?page=${name}&bare`);
+    await page.goto(`${base}?page=${name}${run.theme ? `&theme=${run.theme}` : ""}&bare`);
     await page.waitForSelector(`body[data-ready="${name}"]`, { timeout: 15000 });
     await page.waitForTimeout(SETTLE_MS);
     const problems = [...errors, ...(await page.evaluate(measure, { haBar: HA_BAR, viewport: VIEWPORT, maxSection: MAX_SECTION }))];
-    const file = join(outDir, `${name}.png`);
+    const file = join(outDir, `${label}.png`);
     await page.locator("#frame").screenshot({ path: file });
     if (problems.length) {
       failed = true;
-      console.error(`FAIL ${name} (${file})`);
+      console.error(`FAIL ${label} (${file})`);
       for (const p of problems) console.error(`  - ${p}`);
     } else {
-      console.log(`PASS ${name} (${file})`);
+      console.log(`PASS ${label} (${file})`);
     }
     await page.close();
   }
