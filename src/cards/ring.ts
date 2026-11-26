@@ -132,8 +132,10 @@ export class RingCard extends VanCard<RingConfig> {
     const min = c.min ?? 0;
     const max = c.max ?? 100;
     const num = s.num;
-    // Severity bands carry meaning (green = OK); without severity the arc is the card's accent.
-    const color = num === null || !c.severity ? "var(--vu-accent)" : `var(--vu-${severityColor(num, c.severity)})`;
+    // Normal (and no severity) is the card's accent, so the colour preset recolours it; the warning
+    // and critical bands keep their meaning colours (amber, red) whatever the accent.
+    const band = num === null || !c.severity ? "green" : severityColor(num, c.severity);
+    const color = band === "green" ? "var(--vu-accent)" : `var(--vu-${band})`;
     const { dash, gap } = ringDash(num ?? min, min, max, CIRCUMFERENCE);
     const unit = num === null ? "" : s.unit || c.unit || "%";
 

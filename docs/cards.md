@@ -112,7 +112,7 @@ secondary: sensor.battery_time_to_full
 | `name` | string | friendly name | Label at the top left. |
 | `min` | number | `0` | Value at which the ring is empty. |
 | `max` | number | `100` | Value at which the ring is full. |
-| `severity` | map | none | `green`, `yellow`, `red`: each is the lower bound where that color starts (same as the HA gauge card). Without it the ring is the card accent (`accent`, else the theme accent). |
+| `severity` | map | none | `green`, `yellow`, `red`: each is the lower bound where that band starts (same as the HA gauge card). The normal (`green`) band and a ring without severity use the card accent (`accent`, else the preset accent); `yellow` is amber and `red` is red whatever the accent. |
 | `status` | string | none | Entity id (shown as its formatted state) or literal text; shown uppercase in the ring color. |
 | `secondary` | string | none | Entity id whose formatted state follows the status after ` · ` in muted text. |
 | `unit` | string | entity unit, else `%` | Unit shown beside the value. |
@@ -305,7 +305,7 @@ vanpanel ships its own accent colour presets, so they install and update with th
 | `copper` | `#d98a4e` (orange) |
 | `ocean` | `#3fc7c9` (teal) |
 
-The accent is the default card accent: units, icons, the toggle's on state, the stat bar, the panel badge, a ring without `severity`, the first history series and a `custom` tank. The meaning colours stay the same in every preset: green (ok), blue (info), amber (warning), red (critical) and grey (inactive), so severity bands, banner states and tank kinds look the same whatever the preset.
+The accent is the default card accent: units, icons, the toggle's on state, the stat bar, the panel badge, a ring's arc in its normal band (or with no `severity`), the first history series and a `custom` tank. The meaning colours stay the same in every preset: green (ok), blue (info), amber (warning), red (critical) and grey (inactive), so a ring's warning and critical bands, banner states and tank kinds look the same whatever the preset.
 
 To pick the preset for the whole dashboard, create the helper in Home Assistant: Settings → Devices & services → Helpers → Create helper → Dropdown, name it `vanpanel theme` and give it the options `Green`, `Copper`, `Ocean`. Its entity becomes `input_select.vanpanel_theme`. Every card watches it, so changing the option re-themes open dashboards at once. Option names match case-insensitively; an unknown option (or no helper) means `green`.
 

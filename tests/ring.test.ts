@@ -16,7 +16,16 @@ describe("ring card", () => {
     const t = el.shadowRoot!.textContent!;
     expect(t).toContain("77");
     expect(t).toMatch(/CHARGING[\s\S]*·[\s\S]*10d 0h/i);
-    expect(el.shadowRoot!.querySelector(".arc")!.getAttribute("stroke")).toBe("var(--vu-green)");
+    // Normal band follows the card accent (so the colour preset recolours it).
+    expect(el.shadowRoot!.querySelector(".arc")!.getAttribute("stroke")).toBe("var(--vu-accent)");
+  });
+  it("warning and critical bands stay amber and red whatever the accent", async () => {
+    const sev = { green: 0, yellow: 70, red: 90 };
+    const h = mockHass({ "sensor.w": "75", "sensor.c": "95" });
+    const w = await mount<any>(`${PREFIX}-ring`, { type: "x", entity: "sensor.w", severity: sev }, h);
+    const c = await mount<any>(`${PREFIX}-ring`, { type: "x", entity: "sensor.c", severity: sev }, h);
+    expect(w.shadowRoot!.querySelector(".arc")!.getAttribute("stroke")).toBe("var(--vu-amber)");
+    expect(c.shadowRoot!.querySelector(".arc")!.getAttribute("stroke")).toBe("var(--vu-red)");
   });
   it("without severity the arc and status use the card accent (theme accent by default)", async () => {
     const el = await mount<any>(`${PREFIX}-ring`, { type: "x", entity: "sensor.soc", status: "On battery" }, hass);
