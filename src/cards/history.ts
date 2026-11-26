@@ -38,9 +38,9 @@ export class HistoryCard extends VanCard<HistoryConfig> {
       :host {
         display: block;
         --vu-card-surface: transparent;
+        --vu-border: transparent;
       }
       .tile {
-        border-color: transparent;
         height: 100%;
         box-sizing: border-box;
         display: flex;
@@ -82,7 +82,7 @@ export class HistoryCard extends VanCard<HistoryConfig> {
         stroke-linejoin: round;
       }
       .grid {
-        stroke: var(--vu-border);
+        stroke: color-mix(in srgb, var(--vu-text) 6%, transparent);
         stroke-width: 1;
         vector-effect: non-scaling-stroke;
       }

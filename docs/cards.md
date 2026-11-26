@@ -213,7 +213,7 @@ entities:
 
 Time labels use `7:30a` / `12:30p` for 12-hour locales and `HH:mm` for 24-hour ones, following `hass.locale.time_format`.
 
-The chart sits directly on the page (no tile surface or border). To give it a tile, set `style: { card-surface: "#1a2232" }`.
+The chart sits directly on the page (no tile surface or border). To give it a tile, override both tokens, e.g. `style: { card-surface: "#1a2232", border: "rgba(255,255,255,0.06)" }`.
 
 Default grid size: 12 columns, 4 rows (minimum 3).
 
@@ -247,7 +247,7 @@ cards:
 
 Nesting built-in cards: put any standard card config in `cards` (`type: weather-forecast`, `type: map`, `type: thermostat`, ...). Use `type: custom:van-ui-<card>` for library cards. If Home Assistant's card helpers are unavailable, a placeholder showing the card type is rendered; a child whose config is invalid renders a small error message in its slot.
 
-With a fixed `grid_options.rows`, the panel fills its grid cell and the child rows share the height evenly.
+With a numeric `grid_options.rows`, the panel fills its grid cell and the child rows share the height evenly; with `auto` rows (the default) each child keeps its natural height.
 
 The panel has no tap action of its own; taps go to the children. Default grid size: 12 columns, auto rows.
 

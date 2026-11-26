@@ -26,6 +26,20 @@ describe("panel", () => {
     expect(el.shadowRoot!.textContent).toContain("Tanks");
   });
 
+  it("marks the host fixed-rows only when grid_options.rows is a number", async () => {
+    const h = mockHass({ "sensor.a": "1" });
+    const cards = [{ type: `custom:${PREFIX}-stat`, entity: "sensor.a" }];
+    const auto = await mount<any>(`${PREFIX}-panel`, { type: "x", cards }, h);
+    const autoRows = await mount<any>(`${PREFIX}-panel`, { type: "x", cards, grid_options: { rows: "auto" } }, h);
+    const fixed = await mount<any>(`${PREFIX}-panel`, { type: "x", cards, grid_options: { rows: 6 } }, h);
+    expect(auto.hasAttribute("fixed-rows")).toBe(false);
+    expect(autoRows.hasAttribute("fixed-rows")).toBe(false);
+    expect(fixed.hasAttribute("fixed-rows")).toBe(true);
+    fixed.setConfig({ type: "x", cards });
+    await fixed.updateComplete;
+    expect(fixed.hasAttribute("fixed-rows")).toBe(false);
+  });
+
   it("uses loadCardHelpers for built-in cards and blends them", async () => {
     const built = document.createElement("div");
     (window as any).loadCardHelpers = vi.fn(async () => ({ createCardElement: vi.fn(() => built) }));

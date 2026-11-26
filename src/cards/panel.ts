@@ -50,12 +50,20 @@ export class PanelCard extends VanCard<PanelConfig> {
         display: block;
       }
       .tile {
-        height: 100%;
         box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         font-family: var(--vu-font);
         color: var(--vu-text);
+      }
+      /* With numeric grid_options.rows the panel fills its cell and child rows share the height. */
+      :host([fixed-rows]) .tile {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      :host([fixed-rows]) .grid {
+        flex: 1;
+        min-height: 0;
+        grid-auto-rows: 1fr;
       }
       .head {
         display: flex;
@@ -83,10 +91,7 @@ export class PanelCard extends VanCard<PanelConfig> {
         white-space: nowrap;
       }
       .grid {
-        flex: 1;
-        min-height: 0;
         display: grid;
-        grid-auto-rows: 1fr;
         gap: var(--vu-gap);
       }
       .grid > * {
@@ -141,6 +146,11 @@ export class PanelCard extends VanCard<PanelConfig> {
     const badge = this.config.badge;
     if (!badge) return false;
     return prev.states[badge] !== this.hass.states[badge];
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (changed.has("config")) this.toggleAttribute("fixed-rows", typeof this.config.grid_options?.rows === "number");
   }
 
   private async buildChildren(config: PanelConfig): Promise<void> {
