@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findUpdateEntity, parseVan, summarize } from "./fleet-lib.mjs";
+import { findUpdateEntity, parseVan, reloadNote, summarize } from "./fleet-lib.mjs";
 
 const TIMEOUT_MS = 15000;
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -140,4 +140,6 @@ for (const van of vans) {
   }
 }
 console.log(summarize(results));
+const note = reloadNote(results);
+if (note) console.log(`\n${note}`);
 process.exit(results.some((r) => r.status === "error") ? 1 : 0);

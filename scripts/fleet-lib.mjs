@@ -41,3 +41,9 @@ export function summarize(results) {
     })
     .join("\n");
 }
+
+/** Closing reminder after a run that updated at least one van; null otherwise. */
+export function reloadNote(results) {
+  if (!results.some((r) => r.status === "updated")) return null;
+  return "Open dashboards keep running the old version until the page reloads: use the wall panel's reload, or reload the browser.";
+}

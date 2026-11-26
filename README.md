@@ -28,7 +28,7 @@ On each van (Home Assistant with the Marketplace available):
 1. Settings, Marketplace, menu (three dots), **Add from link**.
 2. Paste the repository URL: `https://github.com/rjames86/vanpanel`, choose the type **Plugin** (dashboard), and confirm.
 3. Download the latest release. The Marketplace copies `vanpanel.js` onto the van (it keeps working offline) and registers the dashboard resource itself.
-4. Hard-refresh the dashboard, then paste an example from `examples/` into a dashboard's raw configuration editor.
+4. Hard-refresh the dashboard, then paste an example from `examples/` into a dashboard's raw configuration editor. This applies to every later update too: an open dashboard keeps running the old version until the page reloads, so on a wall panel use the panel's reload (on the dev van: `button.van_roamiq_reload`) or reload the browser.
 
 ## Releasing
 
@@ -59,6 +59,8 @@ vanpanel:
 ```
 
 Tokens are read with `op read` at run time and never stored or printed. Vans that cannot be reached are reported as offline and skipped; the exit code is 1 only if a van reports an error (for example vanpanel not installed).
+
+Installing an update does not touch dashboards that are already open: an always-on wall panel keeps running the old version until its page reloads. After an update, reload each panel with its reload button (on the dev van: `button.van_roamiq_reload`) or reload the browser. When at least one van was updated, `npm run fleet` ends with a line reminding you of this.
 
 ## Develop
 

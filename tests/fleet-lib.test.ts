@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain .mjs without types
-import { findUpdateEntity, parseVan, summarize } from "../scripts/fleet-lib.mjs";
+import { findUpdateEntity, parseVan, reloadNote, summarize } from "../scripts/fleet-lib.mjs";
 
 describe("parseVan", () => {
   const yaml = "van:\n  slug: sprinter\nvanpanel:\n  ha_url: https://sprinter.tail1234.ts.net:8123\n  token_ref: op://Vans/sprinter/token\n";
@@ -42,4 +42,13 @@ describe("summarize", () => {
   it("shows an available update (check mode)", () =>
     expect(summarize([{ slug: "a", status: "current", from: "0.1.0", to: "0.1.1" }])).toBe("a  0.1.0 → 0.1.1  available"));
   it("handles empty", () => expect(summarize([])).toBe("No vans."));
+});
+
+describe("reloadNote", () => {
+  it("reminds to reload open dashboards when a van was updated", () =>
+    expect(reloadNote([{ slug: "a", status: "current" }, { slug: "b", status: "updated" }])).toMatch(/reload/i));
+  it("is null when nothing was updated", () => {
+    expect(reloadNote([{ slug: "a", status: "current", to: "0.1.1" }, { slug: "b", status: "offline" }])).toBeNull();
+    expect(reloadNote([])).toBeNull();
+  });
 });
