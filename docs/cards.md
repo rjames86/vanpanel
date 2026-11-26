@@ -187,6 +187,34 @@ The date line reads like `THU · NOV 26 · 2026` and follows the Home Assistant 
 
 Default grid size: 12 columns, 2 rows.
 
+## history
+
+A time-series chart: bold title, a gradient-filled area for the first entity (lines only for the others), value labels on the right and five time labels underneath. History is fetched when the card first gets `hass`, whenever its config changes, and then every 5 minutes; ordinary state updates never trigger a fetch. If the fetch fails the previous data stays (a warning is logged once); with no data the card shows "No data".
+
+```yaml
+type: custom:van-ui-history
+title: State of Charge
+hours: 24
+entities:
+  - sensor.battery_soc
+  - entity: sensor.solar_power
+    color: amber
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | string | none | Bold heading above the chart. |
+| `entities` | list | required | Non-empty list of entity ids or `{ entity, name?, color? }`. `color` is a named accent (`green`, `blue`, `amber`, `red`, `grey`) or any CSS color. Without it series use green, blue, amber, red, grey in order; the first series uses `accent` if set. The unit of the first entity is appended to the y labels. |
+| `hours` | number | `24` | Time window ending now. |
+| `mode` | string | `area` | `area` (straight segments) or `step` (holds each value until the next). |
+| `accent` | string | green | Color of the first series (see `color`). |
+| `y_min` | number | `0` or the data minimum if lower | Fixed bottom of the y axis. |
+| `y_max` | number | highest value rounded up to 1/2/5 x 10^n | Fixed top of the y axis. |
+
+Time labels use `7:30a` / `12:30p` for 12-hour locales and `HH:mm` for 24-hour ones, following `hass.locale.time_format`.
+
+Default grid size: 12 columns, 4 rows (minimum 3).
+
 ## panel
 
 A titled container that lays out other cards in a grid. Library cards are created directly and get a raised surface; any other card type (weather, map, thermostat, ...) is created through Home Assistant's card helpers and, by default, blended into the panel (transparent background, no border or shadow, panel text colors).
