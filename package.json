@@ -5,7 +5,7 @@
     "test": "vitest run",
     "build": "vite build && node scripts/check-size.mjs",
     "check:size": "node scripts/check-size.mjs",
-    "dev": "vite dev/",
+    "dev": "vite --config vite.config.ts dev/",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",

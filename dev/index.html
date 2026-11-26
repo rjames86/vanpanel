@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Van UI preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #05080d;
+        color: #e8edf5;
+        font-family: system-ui, sans-serif;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: #8a94a8;
+      }
+      .toolbar select {
+        font: inherit;
+        color: #e8edf5;
+        background: #1a2232;
+        border: 1px solid #2b3549;
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      .toolbar .clock {
+        font-variant-numeric: tabular-nums;
+        color: #e8edf5;
+      }
+      body.bare .toolbar {
+        display: none;
+      }
+      /* The wall panel's viewport: HA's top bar plus the sections view below it. */
+      .frame {
+        width: 1280px;
+        height: 632px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        background: #0e1420;
+      }
+      .ha-bar {
+        flex: none;
+        height: 56px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 0 16px;
+        background: #101624;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: #e1e5ec;
+        font-size: 20px;
+      }
+      .ha-bar .menu {
+        width: 24px;
+        height: 24px;
+        fill: #c4cad4;
+      }
+      .view {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        box-sizing: border-box;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 16px;
+        align-items: start;
+        background: #0e1420;
+      }
+      .section {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-auto-rows: minmax(56px, auto);
+        grid-auto-flow: row dense;
+        gap: 8px;
+      }
+      .cell {
+        min-width: 0;
+        position: relative;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <label>Page <select id="page"></select></label>
+      <span id="scenario"></span>
+      <span class="clock" id="clock"></span>
+    </div>
+    <div class="frame" id="frame">
+      <div class="ha-bar">
+        <svg class="menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"></path></svg>
+        <span id="bar-title">Van</span>
+      </div>
+      <div class="view" id="view"></div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

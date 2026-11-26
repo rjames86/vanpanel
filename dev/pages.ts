@@ -1,0 +1,208 @@
+import type { BaseCardConfig, GridOptions, HomeAssistant } from "../src/ha/types";
+import { PREFIX } from "../src/name";
+
+/** HA sections view geometry (per section: 12 columns, 56 px rows, 8 px gap). */
+export const GRID = { columns: 12, rowHeight: 56, gap: 8, maxRows: 8 };
+/** The wall panel's browser viewport, including HA's own top bar. */
+export const FRAME = { width: 1280, height: 632, haBar: 56, padding: 16, sectionGap: 16 };
+
+type CardConfig = BaseCardConfig & Record<string, unknown>;
+
+export interface PageDef {
+  title: string;
+  /** Three sections (columns), each a list of card configs placed in a 12-column grid. */
+  sections: CardConfig[][];
+}
+
+const t = (card: string): string => `custom:${PREFIX}-${card}`;
+
+const header: CardConfig = { type: t("header"), title: "Sprinter" };
+
+const energy: PageDef = {
+  title: "Energy",
+  sections: [
+    [
+      header,
+      {
+        type: t("panel"),
+        grid_options: { rows: 6 },
+        columns: 1,
+        cards: [
+          {
+            type: t("power-flow"),
+            // The panel already draws the frame: drop the child's own padding, surface and border.
+            style: { pad: "0px", "card-surface": "transparent", border: "transparent" },
+            sources: [
+              { entity: "sensor.solar_power", name: "Solar", icon: "mdi:solar-panel" },
+              { entity: "sensor.shore_power", name: "Shore", icon: "mdi:power-plug" },
+            ],
+            battery: { entity: "sensor.battery_power", soc: "sensor.battery_soc" },
+            loads: [
+              { entity: "sensor.dc_load_power", name: "DC load", icon: "mdi:current-dc" },
+              { entity: "sensor.ac_load_power", name: "AC load", icon: "mdi:current-ac" },
+            ],
+          },
+        ],
+      },
+    ],
+    [
+      {
+        type: t("ring"),
+        entity: "sensor.battery_soc",
+        name: "Battery SoC",
+        severity: { red: 0, yellow: 20, green: 50 },
+        status: "sensor.battery_state",
+        secondary: "sensor.battery_time_remaining",
+        grid_options: { rows: 4 },
+      },
+      {
+        type: t("stat"),
+        entity: "sensor.battery_current",
+        name: "Current",
+        icon: "mdi:flash",
+        unit: "AMPS",
+        decimals: 1,
+        max: 50,
+        bar: true,
+        accent: "blue",
+      },
+      { type: t("stat"), entity: "sensor.battery_voltage", name: "Voltage", icon: "mdi:flash", unit: "VOLTS", decimals: 1, accent: "amber" },
+      { type: t("banner"), entity: "switch.inverter", name: "Inverter", icon: "mdi:flash" },
+      {
+        type: t("panel"),
+        title: "Tanks",
+        columns: 3,
+        grid_options: { rows: 3 },
+        cards: [
+          { type: t("tank"), entity: "sensor.fresh_water_level", name: "Fresh water", kind: "fresh", capacity: 32 },
+          { type: t("tank"), entity: "sensor.grey_water_level", name: "Grey water", kind: "grey", capacity: 64 },
+          { type: t("tank"), entity: "sensor.black_water_level", name: "Black water", kind: "black", capacity: 150 },
+        ],
+      },
+    ],
+    [
+      { type: t("history"), title: "State of Charge", entities: ["sensor.battery_soc"], y_max: 100, grid_options: { rows: 3 } },
+      {
+        type: t("history"),
+        title: "DC Consumption",
+        entities: ["sensor.dc_load_power"],
+        mode: "step",
+        grid_options: { rows: 3 },
+      },
+      {
+        type: t("list"),
+        title: "Solar + inverter",
+        rows: [
+          { entity: "sensor.solar_power", name: "Solar input" },
+          { entity: "sensor.solar_voltage", name: "Solar voltage" },
+        ],
+      },
+    ],
+  ],
+};
+
+const toggle = (n: number): CardConfig => ({ type: t("toggle"), entity: `switch.dc${n}`, name: `DC${n}` });
+
+const control: PageDef = {
+  title: "Control",
+  sections: [
+    [
+      header,
+      {
+        type: t("panel"),
+        title: "DC outputs",
+        badge: "sensor.dc_load_power",
+        columns: 2,
+        grid_options: { rows: 5 },
+        cards: [1, 2, 3, 4, 5, 6].map(toggle).concat([
+          { type: t("toggle"), entity: "button.wake", name: "Wake", icon: "mdi:power", panel_span: 2 },
+        ]),
+      },
+    ],
+    [
+      {
+        type: t("list"),
+        title: "System info",
+        rows: [
+          { entity: "sensor.boot_count", name: "System boot count" },
+          { entity: "sensor.system_temperature", name: "System temperature" },
+          { entity: "sensor.battery_health", name: "State of health" },
+        ],
+      },
+      { type: t("stat"), entity: "sensor.battery_current", name: "Current", icon: "mdi:flash", unit: "AMPS", decimals: 1, max: 50, bar: true, accent: "blue" },
+      { type: t("stat"), entity: "sensor.battery_voltage", name: "Voltage", icon: "mdi:flash", unit: "VOLTS", decimals: 1, accent: "amber" },
+      { type: t("stat"), entity: "sensor.solar_power", name: "Solar", icon: "mdi:solar-panel", max: 600, bar: true, accent: "amber" },
+      { type: t("stat"), entity: "sensor.dc_load_power", name: "DC load", icon: "mdi:current-dc" },
+      { type: t("banner"), entity: "switch.inverter", name: "Inverter", icon: "mdi:flash" },
+    ],
+    [
+      {
+        type: t("history"),
+        title: "Solar Power History",
+        entities: [{ entity: "sensor.solar_power", color: "green" }],
+        grid_options: { rows: 4 },
+      },
+      {
+        type: t("history"),
+        title: "Solar Voltage History",
+        entities: ["sensor.solar_voltage"],
+        grid_options: { rows: 4 },
+      },
+    ],
+  ],
+};
+
+export const PAGES: Record<string, PageDef> = { energy, control };
+
+type CardElement = HTMLElement & {
+  setConfig(c: unknown): void;
+  getGridOptions?(): GridOptions;
+  hass?: HomeAssistant;
+};
+
+/** HA merges the card's own grid options with the user's `grid_options` (user wins). */
+export function gridOf(el: CardElement, config: CardConfig): { columns: number; rows: number | "auto" } {
+  const merged = { ...(el.getGridOptions?.() ?? {}), ...(config.grid_options ?? {}) };
+  const columns = merged.columns === "full" || merged.columns === undefined ? GRID.columns : merged.columns;
+  const rows = merged.rows ?? "auto";
+  return { columns: Math.min(GRID.columns, columns), rows };
+}
+
+export const rowsHeight = (rows: number): number => rows * GRID.rowHeight + (rows - 1) * GRID.gap;
+
+/**
+ * Render a page as an HA-like sections view into `view`. Each section is a 12-column CSS grid
+ * with dense auto-flow; numeric rows get a fixed height, `auto` rows take their natural height.
+ * Returns the created card elements (so the caller can hand them `hass`).
+ */
+export function renderPage(view: HTMLElement, page: PageDef, hass: HomeAssistant): CardElement[] {
+  view.replaceChildren();
+  const cards: CardElement[] = [];
+  page.sections.forEach((section, si) => {
+    const sec = document.createElement("div");
+    sec.className = "section";
+    sec.dataset.section = String(si);
+    for (const config of section) {
+      const tag = config.type.replace(/^custom:/, "");
+      const el = document.createElement(tag) as CardElement;
+      el.setConfig(config);
+      const { columns, rows } = gridOf(el, config);
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.style.gridColumn = `span ${columns}`;
+      if (rows !== "auto") {
+        cell.style.gridRow = `span ${rows}`;
+        cell.style.height = `${rowsHeight(rows)}px`;
+        cell.dataset.rows = String(rows);
+        el.style.height = "100%";
+      }
+      cell.dataset.card = tag.slice(PREFIX.length + 1);
+      el.hass = hass;
+      cell.append(el);
+      sec.append(cell);
+      cards.push(el);
+    }
+    view.append(sec);
+  });
+  return cards;
+}
