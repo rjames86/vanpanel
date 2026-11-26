@@ -165,3 +165,24 @@ name: DC1
 Tap toggles or presses through the default tap action (override with `tap_action`). An `unavailable` or missing entity dims the tile and taps do nothing; a `button.*` state of `unknown` or a timestamp stays usable. The host element carries an `on` attribute while the state is `on`.
 
 Default grid size: 6 columns, 1 row.
+
+## header
+
+A page banner: a large clock with the date beneath it on the left, and the title (large, light, widely spaced caps) with an optional muted subtitle on the right. It has no entity and ignores taps unless you set `tap_action`. The clock re-renders at each minute boundary.
+
+```yaml
+type: custom:van-ui-header
+title: Sprinter
+subtitle: Home base
+clock: "12"
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | string | none | Title shown on the right, uppercased. |
+| `subtitle` | string | none | Muted label under the title. |
+| `clock` | string | Home Assistant time format | `"12"` or `"24"`; any other value is a config error. Without it the card follows `hass.locale.time_format`, falling back to the locale default for `language` and `system`. |
+
+The date line reads like `THU · NOV 26 · 2026` and follows the Home Assistant language.
+
+Default grid size: 12 columns, 2 rows.

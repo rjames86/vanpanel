@@ -1,0 +1,157 @@
+import { css, html, nothing, type PropertyValues } from "lit";
+import { VanCard } from "../base/van-card";
+import type { BaseCardConfig } from "../ha/types";
+import { PREFIX } from "../name";
+import { defineCard } from "../register";
+
+export interface HeaderConfig extends BaseCardConfig {
+  title?: string;
+  subtitle?: string;
+  clock?: "12" | "24";
+}
+
+const MINUTE = 60_000;
+
+export class HeaderCard extends VanCard<HeaderConfig> {
+  static gridDefaults = { columns: 12, rows: 2 };
+
+  static styles = [
+    ...VanCard.styles,
+    css`
+      :host {
+        display: block;
+      }
+      .tile {
+        height: 100%;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--vu-gap);
+        font-family: var(--vu-font);
+        color: var(--vu-text);
+      }
+      .clock {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .time {
+        font-size: var(--vu-value-size);
+        font-weight: 600;
+        line-height: 1;
+      }
+      .period {
+        font-size: var(--vu-unit-size);
+        margin-left: 6px;
+        color: var(--vu-muted);
+      }
+      .date {
+        font-size: var(--vu-label-size);
+        letter-spacing: var(--vu-label-spacing);
+        color: var(--vu-muted);
+        font-weight: 600;
+      }
+      .titles {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        text-align: right;
+      }
+      .title {
+        font-size: var(--vu-value-size);
+        font-weight: 300;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+    `,
+  ];
+
+  private timer?: ReturnType<typeof setTimeout>;
+
+  protected validate(config: HeaderConfig): void {
+    if (config.clock !== undefined && config.clock !== "12" && config.clock !== "24") {
+      throw new Error('clock must be "12" or "24"');
+    }
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this.schedule();
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    clearTimeout(this.timer);
+    this.timer = undefined;
+  }
+
+  private schedule(): void {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.requestUpdate();
+      this.schedule();
+    }, MINUTE - (Date.now() % MINUTE));
+  }
+
+  protected shouldUpdate(changed: PropertyValues): boolean {
+    const prev = changed.get("hass") as { locale?: unknown } | undefined;
+    if (prev && this.hass && prev.locale !== this.hass.locale) return true;
+    return super.shouldUpdate(changed);
+  }
+
+  private hour12(lang: string | undefined): boolean | undefined {
+    const c = this.config.clock ?? this.hass?.locale.time_format;
+    if (c === "12") return true;
+    if (c === "24") return false;
+    return new Intl.DateTimeFormat(lang, { hour: "numeric" }).resolvedOptions().hour12;
+  }
+
+  private time(now: Date, lang: string | undefined): { time: string; period: string } {
+    const h12 = this.hour12(lang);
+    const parts = new Intl.DateTimeFormat(lang, {
+      hour: h12 ? "numeric" : "2-digit",
+      minute: "2-digit",
+      hourCycle: h12 ? "h12" : "h23",
+    }).formatToParts(now);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+    return { time: `${get("hour")}:${get("minute")}`, period: get("dayPeriod") };
+  }
+
+  private date(now: Date, lang: string | undefined): string {
+    const parts = new Intl.DateTimeFormat(lang, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).formatToParts(now);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+    return [get("weekday"), `${get("month")} ${get("day")}`, get("year")].join(" · ").toUpperCase();
+  }
+
+  protected render() {
+    const lang = this.hass?.locale.language;
+    const now = new Date();
+    const { time, period } = this.time(now, lang);
+    const { title, subtitle } = this.config;
+    return this.renderTile(html`
+      <div class="clock">
+        <div class="time">${time}${period ? html`<span class="period">${period}</span>` : nothing}</div>
+        <div class="date">${this.date(now, lang)}</div>
+      </div>
+      ${title || subtitle
+        ? html`<div class="titles">
+            ${title ? html`<div class="title">${title}</div>` : nothing}
+            ${subtitle ? html`<div class="label">${subtitle}</div>` : nothing}
+          </div>`
+        : nothing}
+    `);
+  }
+}
+
+defineCard(`${PREFIX}-header`, HeaderCard, {
+  name: "Header",
+  description: "Clock and date with a title, for the top of a page.",
+});
