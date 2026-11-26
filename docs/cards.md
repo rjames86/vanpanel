@@ -144,3 +144,24 @@ capacity_unit: gal
 The level is clamped to 0-100. An unavailable or non-numeric state shows `—`, an empty fill, a dimmed tile and no amount.
 
 Default grid size: 6 columns, 2 rows.
+
+## toggle
+
+A compact switch tile (BLUETTI SWITCHES style): a pill switch on the left and an uppercase label. The tile border takes the accent tint while the entity is on. Buttons, scripts and scenes use the `button` variant: an icon instead of the pill.
+
+```yaml
+type: custom:van-ui-toggle
+entity: switch.dc1
+name: DC1
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entity` | string | required | Entity to toggle or press. |
+| `name` | string | friendly name | Label shown beside the switch. |
+| `icon` | string | `mdi:power` | Icon for the `button` variant. |
+| `variant` | string | `button` for `button`, `input_button`, `script`, `scene`; else `switch` | `switch` shows a pill (green with knob right when on, dark with knob left when off); `button` shows an icon and no pill. |
+
+Tap toggles or presses through the default tap action (override with `tap_action`). An `unavailable` or missing entity dims the tile and taps do nothing; a `button.*` state of `unknown` or a timestamp stays usable. The host element carries an `on` attribute while the state is `on`.
+
+Default grid size: 6 columns, 1 row.
