@@ -1,4 +1,5 @@
 import { css, html, nothing, type PropertyValues } from "lit";
+import { state } from "lit/decorators.js";
 import { VanCard } from "../base/van-card";
 import type { BaseCardConfig } from "../ha/types";
 import { PREFIX } from "../name";
@@ -11,6 +12,8 @@ export interface HeaderConfig extends BaseCardConfig {
 }
 
 const MINUTE = 60_000;
+/** Fire just after the minute boundary so the clock never renders the previous minute. */
+const TICK_SLACK_MS = 20;
 
 export class HeaderCard extends VanCard<HeaderConfig> {
   static gridDefaults = { columns: 12, rows: 2 };
@@ -71,6 +74,8 @@ export class HeaderCard extends VanCard<HeaderConfig> {
     `,
   ];
 
+  /** Render time; a reactive state so a tick re-renders even when batched with a hass update. */
+  @state() private now = Date.now();
   private timer?: ReturnType<typeof setTimeout>;
 
   protected validate(config: HeaderConfig): void {
@@ -81,21 +86,26 @@ export class HeaderCard extends VanCard<HeaderConfig> {
 
   connectedCallback(): void {
     super.connectedCallback();
-    this.schedule();
+    document.addEventListener("visibilitychange", this.onVisibility);
+    this.tick();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    document.removeEventListener("visibilitychange", this.onVisibility);
     clearTimeout(this.timer);
     this.timer = undefined;
   }
 
-  private schedule(): void {
+  private onVisibility = (): void => {
+    if (document.visibilityState !== "hidden") this.tick();
+  };
+
+  /** Refresh the time and schedule the next tick just after the next minute boundary. */
+  private tick(): void {
+    this.now = Date.now();
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.requestUpdate();
-      this.schedule();
-    }, MINUTE - (Date.now() % MINUTE));
+    this.timer = setTimeout(() => this.tick(), MINUTE - (this.now % MINUTE) + TICK_SLACK_MS);
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
@@ -135,7 +145,7 @@ export class HeaderCard extends VanCard<HeaderConfig> {
 
   protected render() {
     const lang = this.hass?.locale.language;
-    const now = new Date();
+    const now = new Date(this.now);
     const { time, period } = this.time(now, lang);
     const { title, subtitle } = this.config;
     return this.renderTile(html`

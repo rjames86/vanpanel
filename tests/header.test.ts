@@ -50,4 +50,35 @@ describe("header card", () => {
     await el.updateComplete;
     expect(el.shadowRoot!.textContent).toContain("07:21");
   });
+
+  it("a minute tick batched with a hass update (same locale) still shows the new minute", async () => {
+    const el = await mount<any>(`${PREFIX}-header`, { type: "x" }, mockHass({}));
+    expect(el.shadowRoot!.textContent).toContain("7:21");
+    vi.advanceTimersByTime(55_100); // fires the tick at 7:22:00 (+ a few ms)
+    el.hass = mockHass({ "sensor.a": "1" }, { locale: el.hass.locale });
+    await el.updateComplete;
+    expect(el.shadowRoot!.textContent).toContain("7:22");
+  });
+
+  it("shows the current time immediately when re-attached later", async () => {
+    const el = await mount<any>(`${PREFIX}-header`, { type: "x" }, mockHass({}));
+    el.remove();
+    vi.setSystemTime(new Date(2026, 10, 26, 8, 40, 5));
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(el.shadowRoot!.textContent).toContain("8:40");
+    el.hass = mockHass({ "sensor.a": "1" }, { locale: el.hass.locale });
+    await el.updateComplete;
+    expect(el.shadowRoot!.textContent).toContain("8:40");
+  });
+
+  it("refreshes the time when the page becomes visible again", async () => {
+    const el = await mount<any>(`${PREFIX}-header`, { type: "x" }, mockHass({}));
+    vi.setSystemTime(new Date(2026, 10, 26, 9, 2, 0));
+    document.dispatchEvent(new Event("visibilitychange"));
+    await el.updateComplete;
+    expect(el.shadowRoot!.textContent).toContain("9:02");
+    el.remove();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
