@@ -21,6 +21,8 @@ A library of dark-themed custom Lovelace cards for Home Assistant, built for van
 
 Options for every card are in [docs/cards.md](docs/cards.md). Use a card as `type: custom:vanpanel-<card>`.
 
+Colour presets (`green`, `copper`, `ocean`) ship with the module: create a Dropdown helper `input_select.vanpanel_theme` with options Green, Copper, Ocean to pick one for every card, or set `theme:` on a card. See [Colour presets](docs/cards.md#colour-presets).
+
 Example dashboards (HA sections-view YAML) are in [examples/](examples/): `energy.yaml`, `control-center.yaml` and `dev-van.yaml`. The first two use placeholder entity IDs listed in a comment at the top; replace them with your own.
 
 ## Install

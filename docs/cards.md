@@ -2,7 +2,7 @@
 
 vanpanel is a private library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards. Every card is shipped in the single `vanpanel.js` module and referenced in YAML as `type: custom:vanpanel-<card>`.
 
-All cards also accept the shared options `accent` (`green`, `blue`, `amber`, `red`, `grey`, or any CSS color), `style` (token overrides, e.g. `value-size: 32px`), `tap_action`, `hold_action` and `grid_options`.
+All cards also accept the shared options `accent` (`green`, `blue`, `amber`, `red`, `grey`, or any CSS color; default: the colour preset's accent), `style` (token overrides, e.g. `value-size: 32px`), `theme` and `theme_entity` (see [Colour presets](#colour-presets)), `tap_action`, `hold_action` and `grid_options`.
 
 Text never spills out of a card. Big values (stat, ring, tank, power-flow) and the header title and clock shrink to fit the card's width, down to a floor; past that, and for single-line labels, names, titles, badges and list values, text ends in an ellipsis. Labels give way before numbers, so a reading is cut only when it alone is wider than its space. The `dev/` preview's `stress` page exercises this with long names and big values.
 
@@ -32,7 +32,7 @@ accent: blue
 | `max` | number or entity id | none | Shows a `MAX <value> <unit>` line; an entity id is read live. |
 | `min` | number | `0` | Lower bound used for the bar. |
 | `bar` | boolean | `false` | Show a bottom bar filled `(value - min) / (max - min)`; needs `max`. |
-| `accent` | string | `green` | Accent color for unit, icon, max number and bar. |
+| `accent` | string | theme accent | Accent color for unit, icon, max number and bar. |
 
 Default grid size: 6 columns, 2 rows (minimum 2 rows).
 
@@ -112,7 +112,7 @@ secondary: sensor.battery_time_to_full
 | `name` | string | friendly name | Label at the top left. |
 | `min` | number | `0` | Value at which the ring is empty. |
 | `max` | number | `100` | Value at which the ring is full. |
-| `severity` | map | none | `green`, `yellow`, `red`: each is the lower bound where that color starts (same as the HA gauge card). Without it the ring is green. |
+| `severity` | map | none | `green`, `yellow`, `red`: each is the lower bound where that color starts (same as the HA gauge card). Without it the ring is the card accent (`accent`, else the theme accent). |
 | `status` | string | none | Entity id (shown as its formatted state) or literal text; shown uppercase in the ring color. |
 | `secondary` | string | none | Entity id whose formatted state follows the status after ` · ` in muted text. |
 | `unit` | string | entity unit, else `%` | Unit shown beside the value. |
@@ -141,7 +141,7 @@ capacity_unit: gal
 | `kind` | string | `custom` | One of `fresh` (blue), `grey` (green), `black` (red), `fuel` (amber), `propane` (grey), `custom`. |
 | `capacity` | number | none | Tank capacity (positive); enables the amount line `round(capacity * level / 100)`. |
 | `capacity_unit` | string | `gal` | Unit shown after the amount. |
-| `accent` | string | green | Accent used only when `kind` is `custom`; a non-custom kind color always wins. |
+| `accent` | string | theme accent | Accent used only when `kind` is `custom`; a non-custom kind color always wins. |
 
 The level is clamped to 0-100. An unavailable or non-numeric state shows `—`, an empty fill, a dimmed tile and no amount.
 
@@ -206,10 +206,10 @@ entities:
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `title` | string | none | Bold heading above the chart. |
-| `entities` | list | required | Non-empty list of entity ids or `{ entity, color? }`. `color` is a named accent (`green`, `blue`, `amber`, `red`, `grey`) or any CSS color. Without it series use green, blue, amber, red, grey in order; the first series uses `accent` if set. The unit of the first entity is appended to the y labels. |
+| `entities` | list | required | Non-empty list of entity ids or `{ entity, color? }`. `color` is a named accent (`green`, `blue`, `amber`, `red`, `grey`) or any CSS color. Without it the first series uses the card accent (`accent`, else the theme accent) and the others use blue, amber, red, grey, green in order. The unit of the first entity is appended to the y labels. |
 | `hours` | number | `24` | Time window ending now. |
 | `mode` | string | `area` | `area` (straight segments) or `step` (holds each value until the next). |
-| `accent` | string | green | Color of the first series (see `color`). |
+| `accent` | string | theme accent | Color of the first series (see `color`). |
 | `y_min` | number | `0` or the data minimum if lower | Fixed bottom of the y axis. |
 | `y_max` | number | highest value rounded up to 1/2/5 x 10^n | Fixed top of the y axis. |
 
@@ -250,6 +250,8 @@ cards:
 Nesting built-in cards: put any standard card config in `cards` (`type: weather-forecast`, `type: map`, `type: thermostat`, ...). Use `type: custom:vanpanel-<card>` for library cards. If Home Assistant's card helpers are unavailable, a placeholder showing the card type is rendered; a child whose config is invalid renders a small error message in its slot.
 
 With a numeric `grid_options.rows`, the panel fills its grid cell and the child rows share the height evenly; with `auto` rows (the default) each child keeps its natural height.
+
+Library children pick their own colour preset; a panel's `theme` and `theme_entity` are handed to library children that don't set their own. Built-in children don't change with the preset.
 
 The panel has no tap action of its own; taps go to the children. Default grid size: 12 columns, auto rows.
 
@@ -292,3 +294,32 @@ loads:
 Sign conventions: a source with a positive value is producing (flows toward the battery); a load with a positive value is consuming (flows from the battery to the load); a battery with a positive value is charging, negative is discharging. A negative source or load animates the opposite way. Set `invert: true` on a node whose sensor uses the opposite sign. Tiles always show the absolute value; the direction is conveyed by the connector (and the Charging / Discharging / Idle label on the battery).
 
 Default grid size: 12 columns, 6 rows (minimum 6).
+
+## Colour presets
+
+vanpanel ships its own colour presets, so they install and update with the card module (no Home Assistant theme files). One helper picks the preset for every vanpanel card on that Home Assistant.
+
+| Preset | Accent | Surfaces |
+| --- | --- | --- |
+| `green` (default) | `#5cc56b` | unchanged (`#1a2232` / `#222b3d`) |
+| `copper` | `#d98a4e` | warm: surface `#221c18`, raised `#2c241f`, border `rgba(255,220,190,0.08)` |
+| `ocean` | `#4fa3f7` | blue: surface `#162236`, raised `#1d2c44` |
+
+The accent is the default card accent: units, icons, the toggle's on state, the stat bar, the panel badge, a ring without `severity`, the first history series and a `custom` tank. The meaning colours stay the same in every preset: green (ok), blue (info), amber (warning), red (critical) and grey (inactive), so severity bands, banner states and tank kinds look the same whatever the preset.
+
+To pick the preset for the whole dashboard, create the helper in Home Assistant: Settings → Devices & services → Helpers → Create helper → Dropdown, name it `vanpanel theme` and give it the options `Green`, `Copper`, `Ocean`. Its entity becomes `input_select.vanpanel_theme`. Every card watches it, so changing the option re-themes open dashboards at once. Option names match case-insensitively; an unknown option (or no helper) means `green`.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `theme` | string | none | Preset for this card (`green`, `copper`, `ocean`); wins over the helper. Any other value is a config error. |
+| `theme_entity` | string | `input_select.vanpanel_theme` | Helper whose state names the preset. |
+
+```yaml
+type: custom:vanpanel-stat
+entity: sensor.solar_power
+theme: copper
+```
+
+Per-card `accent` and `style` still win over the preset (e.g. `accent: blue`, or `style: { surface: "#101010" }`). A preset is written onto each card as `--vanpanel-<token>` properties, so it also wins over the same `--vanpanel-*` variables set in a Home Assistant theme.
+
+Presets don't change Home Assistant's own UI: the sidebar, the top bar, built-in cards inside a panel and the dashboard view background stay as they are. Set the view background yourself (for example with a view `background:` or a Home Assistant theme) if you want it to match.
