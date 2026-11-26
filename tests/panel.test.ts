@@ -87,6 +87,30 @@ describe("panel", () => {
     expect(el.shadowRoot!.querySelector(`${PREFIX}-stat`)).toBe(kid);
   });
 
+  it("re-renders when the theme helper changes and hands its theme options to library children", async () => {
+    const h1 = mockHass({ "sensor.a": "1", "input_select.vanpanel_theme": "Green" });
+    const el = await mount<any>(`${PREFIX}-panel`, { type: "x", badge: "Hi", cards: [{ type: `custom:${PREFIX}-stat`, entity: "sensor.a" }] }, h1);
+    await tick();
+    await el.updateComplete;
+    expect(el.style.getPropertyValue("--vanpanel-accent")).toBe("#5cc56b");
+    el.hass = mockHass({ "sensor.a": "1", "input_select.vanpanel_theme": "Ocean" });
+    await el.updateComplete;
+    const kid = el.shadowRoot!.querySelector(`${PREFIX}-stat`) as any;
+    await kid.updateComplete;
+    expect(el.style.getPropertyValue("--vanpanel-accent")).toBe("#4fa3f7");
+    expect(kid.style.getPropertyValue("--vanpanel-accent")).toBe("#4fa3f7");
+
+    const fixed = await mount<any>(`${PREFIX}-panel`, { type: "x", theme: "copper", cards: [{ type: `custom:${PREFIX}-stat`, entity: "sensor.a" }, { type: `custom:${PREFIX}-stat`, entity: "sensor.a", theme: "green" }] }, h1);
+    await tick();
+    await fixed.updateComplete;
+    const [a, b] = fixed.shadowRoot!.querySelectorAll(`${PREFIX}-stat`) as any;
+    await a.updateComplete;
+    await b.updateComplete;
+    expect(a.config.theme).toBe("copper");
+    expect(a.style.getPropertyValue("--vanpanel-accent")).toBe("#d98a4e");
+    expect(b.style.getPropertyValue("--vanpanel-accent")).toBe("#5cc56b");
+  });
+
   it("ignores a stale async creation after a newer setConfig", async () => {
     const stale = document.createElement("div");
     stale.className = "stale";

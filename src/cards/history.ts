@@ -209,7 +209,8 @@ export class HistoryCard extends VanCard<HistoryConfig> {
     const s = this.config.entities[i];
     const own = typeof s === "string" ? undefined : s.color;
     if (own) return accentColor(own);
-    if (i === 0 && this.config.accent) return accentColor(this.config.accent);
+    // The first series is the card accent: `accent` if set, else the theme accent.
+    if (i === 0) return accentColor(this.config.accent);
     return accentColor(SEQUENCE[i % SEQUENCE.length]);
   }
 

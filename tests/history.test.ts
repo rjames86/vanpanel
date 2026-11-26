@@ -23,6 +23,20 @@ describe("history card", () => {
     expect(el.shadowRoot!.innerHTML).not.toContain("NaN");
     expect(el.shadowRoot!.textContent).toContain("Solar");
   });
+  it("the first series defaults to the theme accent; later series keep the named sequence", async () => {
+    const h = mockHass({ "sensor.a": "1", "sensor.b": "2" });
+    const now = Date.now() / 1000;
+    (h.callWS as any).mockResolvedValue({
+      "sensor.a": [{ s: "1", lu: now - 60 }, { s: "2", lu: now }],
+      "sensor.b": [{ s: "3", lu: now - 60 }, { s: "4", lu: now }],
+    });
+    const el = await mount<any>(`${PREFIX}-history`, { type: "x", entities: ["sensor.a", "sensor.b"] }, h);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    const lines = el.shadowRoot!.querySelectorAll("path.line");
+    expect(lines[0].getAttribute("style")).toContain("var(--vu-theme-accent)");
+    expect(lines[1].getAttribute("style")).toContain("var(--vu-blue)");
+  });
   it("no data message", async () => {
     const h = mockHass({});
     (h.callWS as any).mockResolvedValue({});

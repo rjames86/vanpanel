@@ -103,7 +103,7 @@ export class TankCard extends VanCard<TankConfig> {
   protected accent(): string | undefined {
     const { kind, accent } = this.config;
     if (kind && kind !== "custom") return KIND_ACCENT[kind];
-    return accent ?? "green";
+    return accent;
   }
 
   protected render() {

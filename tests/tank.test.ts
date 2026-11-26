@@ -39,5 +39,9 @@ describe("tank card", () => {
     expect(a.style.getPropertyValue("--vu-accent")).toBe("var(--vu-red)");
     const b = await mount<any>(`${PREFIX}-tank`, { type: "x", entity: "sensor.a", accent: "amber" }, h);
     expect(b.style.getPropertyValue("--vu-accent")).toBe("var(--vu-amber)");
+    const c = await mount<any>(`${PREFIX}-tank`, { type: "x", entity: "sensor.a", kind: "custom" }, h);
+    expect(c.style.getPropertyValue("--vu-accent")).toBe("var(--vu-theme-accent)");
+    const g = await mount<any>(`${PREFIX}-tank`, { type: "x", entity: "sensor.a", kind: "grey" }, h);
+    expect(g.style.getPropertyValue("--vu-accent")).toBe("var(--vu-green)");
   });
 });

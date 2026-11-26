@@ -4,6 +4,8 @@ import { classMap } from "lit/directives/class-map.js";
 import { defaultTapAction, runAction } from "../ha/actions";
 import { readEntity, type FormattedState, type ReadEntityOptions } from "../ha/format";
 import type { BaseCardConfig, GridOptions, HomeAssistant } from "../ha/types";
+import { PREFIX } from "../name";
+import { DEFAULT_PRESET, DEFAULT_THEME_ENTITY, PRESET_NAMES, PRESETS, presetName, type PresetName } from "../styles/presets";
 import { accentColor, shared, tokens } from "../styles/tokens";
 
 const HOLD_MS = 500;
@@ -19,6 +21,7 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
   @state() protected config!: C;
 
   private appliedStyleKeys = new Set<string>();
+  private appliedPreset?: PresetName;
   private holdTimer?: ReturnType<typeof setTimeout>;
   private held = false;
 
@@ -29,6 +32,9 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
     for (const key of Object.keys(config.style ?? {})) {
       if (!STYLE_KEY.test(key)) throw new Error("style keys must be token names");
     }
+    if (config.theme !== undefined && !presetName(config.theme)) {
+      throw new Error(`theme must be one of ${PRESET_NAMES.join(", ")} (got "${config.theme}")`);
+    }
     this.config = config;
   }
 
@@ -38,6 +44,35 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
 
   protected accent(): string | undefined {
     return this.config.accent;
+  }
+
+  /** The helper entity whose state picks the colour preset. */
+  protected themeEntity(): string {
+    return this.config?.theme_entity ?? DEFAULT_THEME_ENTITY;
+  }
+
+  /** watchedEntities() plus the theme helper, so a preset change re-renders every card. */
+  protected allWatchedEntities(): string[] {
+    return [...this.watchedEntities(), this.themeEntity()];
+  }
+
+  /** config.theme, else the theme helper's state if it names a preset, else green. */
+  protected preset(): PresetName {
+    return presetName(this.config.theme) ?? presetName(this.hass?.states[this.themeEntity()]?.state) ?? DEFAULT_PRESET;
+  }
+
+  /** Writes the preset's tokens as --vanpanel-* host properties, one by one (never cssText). */
+  private applyPreset(): void {
+    const name = this.preset();
+    if (name === this.appliedPreset) return;
+    const next: Record<string, string> = PRESETS[name].tokens;
+    if (this.appliedPreset) {
+      for (const key of Object.keys(PRESETS[this.appliedPreset].tokens)) {
+        if (!(key in next)) this.style.removeProperty(`--${PREFIX}-${key}`);
+      }
+    }
+    for (const [key, value] of Object.entries(next)) this.style.setProperty(`--${PREFIX}-${key}`, value);
+    this.appliedPreset = name;
   }
 
   getGridOptions(): GridOptions {
@@ -59,10 +94,11 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
   protected shouldUpdate(changed: PropertyValues): boolean {
     const prev = changed.get("hass") as HomeAssistant | undefined;
     if (changed.size > 1 || !changed.has("hass") || !prev || !this.hass) return true;
-    return this.watchedEntities().some((id) => prev.states[id] !== this.hass!.states[id]);
+    return this.allWatchedEntities().some((id) => prev.states[id] !== this.hass!.states[id]);
   }
 
   protected updated(changed: PropertyValues): void {
+    this.applyPreset();
     this.style.setProperty("--vu-accent", accentColor(this.accent()));
     if (!changed.has("config")) return;
     const next = this.config.style ?? {};

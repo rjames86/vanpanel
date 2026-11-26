@@ -132,7 +132,8 @@ export class RingCard extends VanCard<RingConfig> {
     const min = c.min ?? 0;
     const max = c.max ?? 100;
     const num = s.num;
-    const color = num === null ? "green" : severityColor(num, c.severity);
+    // Severity bands carry meaning (green = OK); without severity the arc is the card's accent.
+    const color = num === null || !c.severity ? "var(--vu-accent)" : `var(--vu-${severityColor(num, c.severity)})`;
     const { dash, gap } = ringDash(num ?? min, min, max, CIRCUMFERENCE);
     const unit = num === null ? "" : s.unit || c.unit || "%";
 
@@ -152,7 +153,7 @@ export class RingCard extends VanCard<RingConfig> {
                 cx="50"
                 cy="50"
                 r=${RADIUS}
-                stroke="var(--vu-${color})"
+                stroke=${color}
                 stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}"
               ></circle>
             </g>
@@ -164,7 +165,7 @@ export class RingCard extends VanCard<RingConfig> {
         </div>
         ${statusText || secondary
           ? html`<div class="status">
-              ${statusText ? html`<span class="status-text" style="color:var(--vu-${color})">${statusText}</span>` : nothing}
+              ${statusText ? html`<span class="status-text" style="color:${color}">${statusText}</span>` : nothing}
               ${statusText && secondary ? html`<span class="sep"> · </span>` : nothing}${secondary ? html`<span class="secondary">${secondary}</span>` : nothing}
             </div>`
           : nothing}

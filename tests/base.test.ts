@@ -133,7 +133,7 @@ describe("VanCard", () => {
     await el.updateComplete;
     expect(el.style.getPropertyValue("--vu-value-size")).toBe("");
     expect(el.style.getPropertyValue("--panel-var")).toBe("1");
-    expect(el.style.getPropertyValue("--vu-accent")).toBe("var(--vu-green)");
+    expect(el.style.getPropertyValue("--vu-accent")).toBe("var(--vu-theme-accent)");
   });
 
   it("renders an unavailable placeholder before hass is set", async () => {

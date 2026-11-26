@@ -162,9 +162,8 @@ export class PanelCard extends VanCard<PanelConfig> {
     if (changed.size === 0 || changed.has("config") || !changed.has("hass") || changed.size > 1) return true;
     const prev = changed.get("hass") as HomeAssistant | undefined;
     if (!prev || !this.hass) return true;
-    const badge = this.config.badge;
-    if (!badge) return false;
-    return prev.states[badge] !== this.hass.states[badge];
+    const ids = [this.config.badge, this.themeEntity()].filter((id): id is string => !!id);
+    return ids.some((id) => prev.states[id] !== this.hass!.states[id]);
   }
 
   protected updated(changed: PropertyValues): void {
@@ -185,6 +184,11 @@ export class PanelCard extends VanCard<PanelConfig> {
 
   private async createChild(cardConfig: PanelChildConfig, panel: PanelConfig): Promise<HTMLElement> {
     const { panel_span, ...childConfig } = cardConfig;
+    // Library children pick their own preset; they inherit the panel's theme options unless they set their own.
+    if (childConfig.type.startsWith(LIBRARY_PREFIX)) {
+      if (panel.theme !== undefined && childConfig.theme === undefined) childConfig.theme = panel.theme;
+      if (panel.theme_entity !== undefined && childConfig.theme_entity === undefined) childConfig.theme_entity = panel.theme_entity;
+    }
     let el: HTMLElement;
     const isLibrary = childConfig.type.startsWith(LIBRARY_PREFIX);
     try {

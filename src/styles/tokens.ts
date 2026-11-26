@@ -31,7 +31,9 @@ const declarations = Object.entries(defaults)
 export const tokens = css`
   :host {
     ${unsafeCSS(declarations)}
-    --vu-accent: var(--vu-green);
+    /* The colour preset's accent (see presets.ts); a card's own accent defaults to it. */
+    --vu-theme-accent: var(--${unsafeCSS(PREFIX)}-accent, var(--vu-green));
+    --vu-accent: var(--vu-theme-accent);
     --vu-card-surface: var(--vu-surface);
     /* Fill the grid cell Home Assistant gives the card (sections view sizes the cell, not the card). */
     display: block;
@@ -106,7 +108,8 @@ export function fitVars(text: string, unit = ""): string {
 
 const NAMED = new Set(["green", "blue", "amber", "red", "grey"]);
 
+/** CSS colour for an accent option: a named colour, any CSS colour, or (unset) the theme accent. */
 export function accentColor(accent?: string): string {
-  if (!accent) return "var(--vu-green)";
+  if (!accent) return "var(--vu-theme-accent)";
   return NAMED.has(accent) ? `var(--vu-${accent})` : accent;
 }

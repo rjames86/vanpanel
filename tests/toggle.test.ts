@@ -47,6 +47,17 @@ describe("toggle card", () => {
     expect(el.hasAttribute("on")).toBe(true);
   });
 
+  it("the on-state follows the theme accent unless accent is set", async () => {
+    const h = mockHass({ "switch.a": "on", "input_select.vanpanel_theme": "Copper" });
+    const el = await mount<any>(`${PREFIX}-toggle`, { type: "x", entity: "switch.a" }, h);
+    expect(el.style.getPropertyValue("--vu-accent")).toBe("var(--vu-theme-accent)");
+    expect(el.style.getPropertyValue("--vanpanel-accent")).toBe("#d98a4e");
+    const css = (el.constructor as any).styles.map((s: any) => s.cssText).join("\n");
+    expect(css).toMatch(/:host\(\[on\]\) \.knob \{[^}]*var\(--vu-accent\)/);
+    const fixed = await mount<any>(`${PREFIX}-toggle`, { type: "x", entity: "switch.a", accent: "amber" }, h);
+    expect(fixed.style.getPropertyValue("--vu-accent")).toBe("var(--vu-amber)");
+  });
+
   it("requires entity", () => {
     const el = document.createElement(`${PREFIX}-toggle`) as any;
     expect(() => el.setConfig({ type: "x" })).toThrow("entity is required");

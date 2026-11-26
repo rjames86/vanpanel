@@ -18,6 +18,12 @@ describe("ring card", () => {
     expect(t).toMatch(/CHARGING[\s\S]*·[\s\S]*10d 0h/i);
     expect(el.shadowRoot!.querySelector(".arc")!.getAttribute("stroke")).toBe("var(--vu-green)");
   });
+  it("without severity the arc and status use the card accent (theme accent by default)", async () => {
+    const el = await mount<any>(`${PREFIX}-ring`, { type: "x", entity: "sensor.soc", status: "On battery" }, hass);
+    expect(el.shadowRoot!.querySelector(".arc")!.getAttribute("stroke")).toBe("var(--vu-accent)");
+    expect(el.style.getPropertyValue("--vu-accent")).toBe("var(--vu-theme-accent)");
+    expect(el.shadowRoot!.querySelector(".status-text")!.getAttribute("style")).toContain("var(--vu-accent)");
+  });
   it("non-numeric state shows dash, never NaN", async () => {
     const el = await mount<any>(`${PREFIX}-ring`, { type: "x", entity: "sensor.bad" }, hass);
     expect(el.shadowRoot!.textContent).toContain("—");

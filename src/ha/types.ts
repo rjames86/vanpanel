@@ -37,6 +37,10 @@ export interface BaseCardConfig {
   name?: string;
   icon?: string;
   accent?: string;
+  /** colour preset name (green, copper, ocean); overrides the theme helper */
+  theme?: string;
+  /** helper whose state names the preset; default input_select.vanpanel_theme */
+  theme_entity?: string;
   /** token overrides, e.g. { "value-size": "32px" } -> --vu-value-size */
   style?: Record<string, string>;
   tap_action?: ActionConfig;
