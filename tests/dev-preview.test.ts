@@ -93,8 +93,8 @@ describe("mock hass", () => {
 });
 
 describe("pages", () => {
-  it("defines energy, control and stress with three sections each", () => {
-    expect(Object.keys(PAGES)).toEqual(["energy", "control", "stress"]);
+  it("defines energy, control, stress and buttons with three sections each", () => {
+    expect(Object.keys(PAGES)).toEqual(["energy", "control", "stress", "buttons"]);
     for (const page of Object.values(PAGES)) expect(page.sections).toHaveLength(3);
     expect(rowsHeight(8)).toBe(504);
   });

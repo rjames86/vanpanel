@@ -264,6 +264,17 @@ const buttons: PageDef = {
         cards: [sq("switch.dc1", "DC1"), sq("switch.dc2", "DC2"), sq("switch.dc3", "DC3")],
       },
     ],
+    [
+      {
+        type: t("panel"),
+        title: "Row layout (default)",
+        columns: 2,
+        cards: [
+          { type: t("toggle"), entity: "button.fan_power", name: "Power", icon: "mdi:power" },
+          { type: t("toggle"), entity: "switch.dc4", name: "DC4" },
+        ],
+      },
+    ],
   ],
 };
 
