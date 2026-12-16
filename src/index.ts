@@ -8,7 +8,6 @@ import "./cards/tank";
 import "./cards/power-flow";
 import "./cards/history";
 import "./cards/banner";
-import "./cards/tabs";
 import { PREFIX } from "./name";
 import { VERSION } from "./version";
 

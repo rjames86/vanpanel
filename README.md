@@ -2,7 +2,7 @@
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rjames86&repository=vanpanel&category=plugin)
 
-A library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards on a 1280 x 632 wall panel. Eleven cards ship in one ES module (`vanpanel.js`, at most 150 KB, no runtime network loads, `lit` as the only dependency) and are configured in YAML only.
+A library of dark-themed custom Lovelace cards for Home Assistant, built for van dashboards on a 1280 x 632 wall panel. Ten cards ship in one ES module (`vanpanel.js`, at most 150 KB, no runtime network loads, `lit` as the only dependency) and are configured in YAML only.
 
 ## Cards
 
@@ -18,7 +18,6 @@ A library of dark-themed custom Lovelace cards for Home Assistant, built for van
 | `power-flow` | Sources, battery and loads with animated connectors |
 | `history` | Time-series chart |
 | `banner` | One-row status banner |
-| `tabs` | Row of large view tabs for touch panels |
 
 Options for every card are in [docs/cards.md](docs/cards.md). Use a card as `type: custom:vanpanel-<card>`.
 
