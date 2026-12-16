@@ -1,6 +1,6 @@
 {
   "name": "vanpanel",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "scripts": {
     "test": "vitest run",
     "build": "vite build && node scripts/check-size.mjs",
