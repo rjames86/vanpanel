@@ -19,7 +19,7 @@ Deferred findings from the task reviews and the final whole-branch review (2026-
 - Banner: unavailable/unknown is tinted blue (map to grey); `states` lookup is case-sensitive (document it).
 - Ring: an unavailable status entity shows a bold "—"; `ringDash` with ±Infinity gives 0; severity tie-break unpinned.
 - Tank: `kind in KIND_ACCENT` accepts prototype keys (use `Object.hasOwn`); `capacity: Infinity` passes validation.
-- Toggle: an unavailable entity also blocks custom tap/hold actions (no more-info on an offline relay); pointer cursor on a disabled tile.
+- Toggle: square `layout` in a panel with numeric `grid_options.rows` can be clipped (squares size from width); an unavailable entity also blocks custom tap/hold actions (no more-info on an offline relay); pointer cursor on a disabled tile.
 - Header: uses the browser time zone (ignores `hass.locale.time_zone: server`); date order and AM/PM placement aren't locale-aware.
 - Panel: `panel_span`/`columns` not validated; `shouldUpdate` duplicates the badge check; `config.badge` read without `?.`; `getCardSize()` returns 2 for auto rows; `ll-rebuild` not handled for late-defined custom children.
 - History: non-finite `hours`/`y_min`/`y_max` give NaN; y labels ignore the locale; x labels span the y-label column; 12/24 h helper duplicated from header; `memoMisses` is public; double-fetch if `setConfig` happens while detached.

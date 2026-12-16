@@ -6,13 +6,17 @@ import { PREFIX } from "../name";
 import { defineCard } from "../register";
 
 export type ToggleVariant = "switch" | "button";
+export type ToggleLayout = "row" | "square";
 
 export interface ToggleConfig extends BaseCardConfig {
   entity: string;
   variant?: ToggleVariant;
+  layout?: ToggleLayout;
 }
 
 const BUTTON_DOMAINS = new Set(["button", "input_button", "script", "scene"]);
+/** How long the accent flash stays on after a tap, before it fades out. */
+export const FLASH_MS = 250;
 
 export class ToggleCard extends VanCard<ToggleConfig> {
   static gridDefaults = { columns: 6, rows: 1 };
@@ -35,6 +39,41 @@ export class ToggleCard extends VanCard<ToggleConfig> {
         font-family: var(--vu-font);
         color: var(--vu-text);
         cursor: pointer;
+        transition:
+          background-color 0.35s ease,
+          border-color 0.35s ease,
+          transform 0.08s ease;
+      }
+      /* Feedback: shaded while a finger is down, and a short flash after a tap (buttons have no on state). */
+      :host([pressed]) .tile:not(.dim),
+      :host([flash]) .tile:not(.dim) {
+        border-color: var(--vu-accent);
+        background: color-mix(in srgb, var(--vu-accent) 24%, var(--vu-card-surface));
+        transition:
+          background-color 0.05s ease,
+          border-color 0.05s ease,
+          transform 0.08s ease;
+      }
+      :host([pressed]) .tile:not(.dim) {
+        transform: scale(0.96);
+      }
+      /* Square layout: icon (or pill) stacked above the label, as tall as it is wide. */
+      :host([layout="square"]) {
+        height: auto;
+      }
+      :host([layout="square"]) .tile {
+        aspect-ratio: 1;
+        height: auto;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--vu-gap);
+        padding: var(--vu-gap);
+      }
+      :host([layout="square"]) .label {
+        flex: none;
+      }
+      :host([layout="square"]) ha-icon {
+        --mdc-icon-size: clamp(24px, 36cqi, 56px);
       }
       :host([on]) .tile {
         border-color: color-mix(in srgb, var(--vu-accent) 45%, transparent);
@@ -84,6 +123,15 @@ export class ToggleCard extends VanCard<ToggleConfig> {
     if (config.variant !== undefined && config.variant !== "switch" && config.variant !== "button") {
       throw new Error("variant must be switch or button");
     }
+    if (config.layout !== undefined && config.layout !== "row" && config.layout !== "square") {
+      throw new Error("layout must be row or square");
+    }
+  }
+
+  private flashTimer?: ReturnType<typeof setTimeout>;
+
+  getGridOptions() {
+    return this.config?.layout === "square" ? { columns: 3, rows: 2 } : super.getGridOptions();
   }
 
   private variant(): ToggleVariant {
@@ -103,6 +151,15 @@ export class ToggleCard extends VanCard<ToggleConfig> {
   protected handleTap(): void {
     if (this.disabled()) return;
     super.handleTap();
+    this.setAttribute("flash", "");
+    clearTimeout(this.flashTimer);
+    this.flashTimer = setTimeout(() => this.removeAttribute("flash"), FLASH_MS);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    clearTimeout(this.flashTimer);
+    this.removeAttribute("flash");
   }
 
   protected handleHold(): void {
@@ -113,6 +170,8 @@ export class ToggleCard extends VanCard<ToggleConfig> {
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this.toggleAttribute("on", this.entityState() === "on");
+    if (this.config.layout === "square") this.setAttribute("layout", "square");
+    else this.removeAttribute("layout");
   }
 
   protected render() {

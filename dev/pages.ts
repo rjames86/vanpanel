@@ -235,7 +235,39 @@ const stress: PageDef = {
   ],
 };
 
-export const PAGES: Record<string, PageDef> = { energy, control, stress };
+/** Square toggles (layout: square): a fan controller's momentary buttons, and square switches. */
+const sq = (entity: string, name: string, icon?: string): CardConfig => ({ type: t("toggle"), entity, name, icon, layout: "square" });
+const buttons: PageDef = {
+  title: "Buttons",
+  sections: [
+    [
+      header,
+      {
+        type: t("panel"),
+        title: "Roof fan",
+        columns: 3,
+        cards: [
+          sq("button.fan_power", "Power", "mdi:power"),
+          sq("button.fan_lid", "Lid", "mdi:window-open-variant"),
+          sq("button.fan_direction", "Direction", "mdi:swap-vertical"),
+          sq("button.fan_auto", "Auto", "mdi:thermostat-auto"),
+          sq("button.fan_speed_down", "Speed down", "mdi:fan-minus"),
+          sq("button.fan_speed_up", "Speed up", "mdi:fan-plus"),
+        ],
+      },
+    ],
+    [
+      {
+        type: t("panel"),
+        title: "Outputs",
+        columns: 3,
+        cards: [sq("switch.dc1", "DC1"), sq("switch.dc2", "DC2"), sq("switch.dc3", "DC3")],
+      },
+    ],
+  ],
+};
+
+export const PAGES: Record<string, PageDef> = { energy, control, stress, buttons };
 
 type CardElement = HTMLElement & {
   setConfig(c: unknown): void;

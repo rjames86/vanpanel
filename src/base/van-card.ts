@@ -123,6 +123,8 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
     clearTimeout(this.holdTimer);
     this.holdTimer = undefined;
     this.held = false;
+    // Cards style :host([pressed]) to show a finger is down.
+    this.removeAttribute("pressed");
   };
 
   protected pressHandlers = {
@@ -130,6 +132,7 @@ export abstract class VanCard<C extends BaseCardConfig> extends LitElement {
       // Only a primary left-button / touch / pen press starts a tap or hold.
       if (!e.isPrimary || e.button !== 0) return;
       this.cancelPress();
+      this.setAttribute("pressed", "");
       this.holdTimer = setTimeout(() => {
         this.holdTimer = undefined;
         this.held = true;

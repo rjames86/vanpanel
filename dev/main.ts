@@ -2,7 +2,7 @@
  * Mock preview page: renders the library cards in an HA-like sections view inside the wall
  * panel's 1280 x 632 viewport, driven by a simulated scenario.
  *
- * URL parameters: `page` (energy | control | stress), `theme` (colour preset: green | copper | ocean;
+ * URL parameters: `page` (energy | control | stress | buttons), `theme` (colour preset: green | copper | ocean;
  * sets the mock input_select.vanpanel_theme helper), `start` (simulated start time, "HH:MM", default
  * 07:20), `freeze` (stop the clock at the start time), `bare` (hide the toolbar; used by
  * scripts/check-fit.mjs).

@@ -163,10 +163,24 @@ name: DC1
 | `name` | string | friendly name | Label shown beside the switch. |
 | `icon` | string | `mdi:power` | Icon for the `button` variant. |
 | `variant` | string | `button` for `button`, `input_button`, `script`, `scene`; else `switch` | `switch` shows a pill (green with knob right when on, dark with knob left when off); `button` shows an icon and no pill. |
+| `layout` | string | `row` | `row`: pill or icon beside the label in a short tile. `square`: a larger icon (or the pill) above the label in a tile as tall as it is wide, an easier touch target. In a `panel`, the panel's `columns` sets the square size. |
 
 Tap toggles or presses through the default tap action (override with `tap_action`). An `unavailable` or missing entity dims the tile and taps do nothing; a `button.*` state of `unknown` or a timestamp stays usable. The host element carries an `on` attribute while the state is `on`.
 
-Default grid size: 6 columns, 1 row.
+Press feedback: while a finger is down the tile shades with the accent colour and shrinks slightly (host attribute `pressed`); after a tap it stays shaded for a moment and fades back (host attribute `flash`). Buttons have no on state, so this is their only sign a press registered. Dimmed tiles show neither.
+
+A square button panel:
+
+```yaml
+type: custom:vanpanel-panel
+title: Roof fan
+columns: 3
+cards:
+  - {type: custom:vanpanel-toggle, entity: button.fan_power, name: Power, icon: "mdi:power", layout: square}
+  - {type: custom:vanpanel-toggle, entity: button.fan_speed_up, name: Speed up, icon: "mdi:fan-plus", layout: square}
+```
+
+Default grid size: 6 columns, 1 row (`layout: square`: 3 columns, 2 rows).
 
 ## header
 
