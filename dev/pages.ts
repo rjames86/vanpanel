@@ -258,6 +258,14 @@ const buttons: PageDef = {
     ],
     [
       {
+        type: t("tabs"),
+        tabs: [
+          { path: "controls", name: "Controls", icon: "mdi:gesture-tap" },
+          { path: "buttons", name: "Buttons", icon: "mdi:van-utility" },
+          { path: "settings", name: "Settings", icon: "mdi:cog" },
+        ],
+      },
+      {
         type: t("panel"),
         title: "Outputs",
         columns: 3,

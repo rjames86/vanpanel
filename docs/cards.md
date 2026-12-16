@@ -182,6 +182,29 @@ cards:
 
 Default grid size: 6 columns, 1 row (`layout: square`: 3 columns, 2 rows).
 
+## tabs
+
+A row of large view tabs, for touch panels where Home Assistant's own header tabs are too small to hit. Hide HA's header on the panel (for example with the panel app's kiosk mode) and put this card at the top of every view, in a section that spans the full width (`column_span` equal to the view's `max_columns`). The tab for the current view is outlined and tinted with the accent; a tab shades while pressed.
+
+```yaml
+type: custom:vanpanel-tabs
+tabs:
+  - {path: controls, name: Controls, icon: "mdi:gesture-tap"}
+  - {path: van, name: Van, icon: "mdi:van-utility"}
+  - {path: /van-admin/van, name: Admin}
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tabs` | list | required | One entry per tab, in order. |
+| `tabs[].path` | string | required | A view `path` of this dashboard (`controls`), or a full path starting with `/` (`/van-admin/van`) to open another dashboard. |
+| `tabs[].name` | string | required | Label. |
+| `tabs[].icon` | string | none | Icon before the label. |
+
+The active tab is the one whose path matches the page; on the dashboard's root URL (no view in it) the first tab is active. Tapping the current tab does nothing. The card has no entity and ignores `tap_action`/`hold_action`.
+
+Default grid size: 12 columns, 1 row.
+
 ## header
 
 A page banner: a large clock with the date beneath it on the left, and the title (large, light, widely spaced caps) with an optional muted subtitle on the right. It has no entity and ignores taps unless you set `tap_action`. The clock re-renders at each minute boundary.
